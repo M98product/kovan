@@ -1,41 +1,45 @@
-# Kovan Wallet — kovanwallet.com
+# Kovan — the Elysium wallet with two signatures
 
-Self-custody wallet for **Elysium mainnet** (chain ID 99901, gas token HYPE) with a **double signature** on every transaction.
+Self-custody wallet for **Elysium mainnet** (chain ID 99901, gas token HYPE). Website: https://kovanwallet.com
 
-- Static site, no backend: deploy the folder as-is on Vercel (`vercel.json` sets `cleanUrls` and the security headers).
-- RPC: free public Elysium RPC `https://rpc.elysium.kinetiq.xyz`
-- Explorer links: `https://elysium.kinetiq.xyz/tx/<hash>` and `/address/<address>`
-- HYPE price: Hyperliquid public API (`metaAndAssetCtxs`)
+Kovan runs entirely in the browser. Keys are created and encrypted on the user's device; there is no backend and no server ever receives a key, a phrase or a password.
 
-## Pages
-- `/` — landing page (`index.html`)
-- `/app` — the wallet (`app.html`)
+## How the key is protected
+- The recovery phrase (BIP-39, path `m/44'/60'/0'/0/0`) or private key is encrypted with **AES-256-GCM** (Web Crypto).
+- The encryption key comes from the user's password through **PBKDF2-SHA256, 600,000 rounds**, with a random salt.
+- The decrypted key exists in memory only for the instant it signs, then is dropped.
+- Brute-force throttling on wrong passwords, auto-lock after inactivity, clipboard wiped after 60 s.
 
-## Double signature
-The secret (recovery phrase or private key) is encrypted in two layers with AES-256-GCM (Web Crypto):
+## Two signatures on every payment
+1. **Password** — decrypts the key.
+2. **Recipient check** — the user types the last 4 characters of the address being paid.
 
-| Layer | Key | Opens |
-|---|---|---|
-| Outer | HKDF(K1) | the wallet view (address, balance) |
-| Inner | HKDF(K1 ‖ K2) | the signing key |
+## Checks before signing
+- The RPC must answer chain ID **99901**; transactions carry the chain ID (EIP-155 / typed).
+- Address checksum validation, first-recipient warning.
+- Look-alike guard: an address that starts and ends like a past recipient is blocked until confirmed (address poisoning).
+- Full review (amount, fee, total, recipient, network) — no blind signing.
 
-- **K1** = PBKDF2-SHA256(password, 600 000 rounds) — signature 1
-- **K2** = passkey secret (WebAuthn PRF: Face ID, Touch ID, Windows Hello…) or, if the device has no PRF, PBKDF2 of a separate signing code — signature 2
+## Network
+- RPC: `https://rpc.elysium.kinetiq.xyz` (free public RPC)
+- Explorer: `https://elysium.kinetiq.xyz/explorer`
+- HYPE price: Hyperliquid public API
 
-Each send asks for both. The decrypted key lives in memory only while signing.
+## Security policy of the site
+`vercel.json` sets a strict Content-Security-Policy: scripts only from this origin, network only to the Elysium RPC and the Hyperliquid API, no frames, no trackers, no CDN. Third-party code is limited to `ethers` v6.17 and `qrcode-generator`, served from this repository.
 
-## Other protections
-- Chain ID checked against 99901 before every signature; EIP-155 / typed txs carry the chain ID
-- Address-poisoning guard (look-alike of a past recipient blocks the button until confirmed), first-recipient warning, checksum check
-- Auto-lock (1/5/15/30 min), clipboard cleared after 60 s, attempt throttling
-- Strict CSP: scripts from this origin only, network only to the Elysium RPC and the Hyperliquid price API; no frames, no trackers, no CDN
+## Run it
+It is static files. Serve the folder with any web server (for example `python3 -m http.server`) and open `/index.html`, or deploy to Vercel as-is (`cleanUrls` gives `/app` and `/docs`).
 
 ## Files
 ```
-index.html  app.html  vercel.json  manifest.webmanifest
-css/  kovan.css (shared) · site.css (landing) · app.css (wallet)
-js/   engrave.js (line-engraving renderer) · site.js (landing) · vault.js (crypto) · app.js (wallet) · vendor/ethers.umd.min.js (v6.17) · vendor/qrcode.js
-img/  logo.svg (K mark) · mark.svg (one-colour) · icon.svg · hype.svg · PNG icons
-fonts/ Instrument Serif · Schibsted Grotesk · Geist Mono (OFL)
-art/  padlock.png · temple.png · column.png (relief maps rendered for the engravings)
+index.html   landing page        app.html   the wallet        docs.html   documentation
+css/         kovan.css (shared) · site.css (landing) · app.css (wallet) · docs.css
+js/          vault.js (encryption) · app.js (wallet) · engrave.js · chain.js · loader.js · motion.js · site.js · docs.js · config.js
+js/vendor/   ethers.umd.min.js (v6.17) · qrcode.js
+art/         relief maps for the engravings     tools/   scripts that render them
+img/  fonts/ (Instrument Serif, Schibsted Grotesk, Geist Mono — SIL Open Font License)
 ```
+
+## Status
+Beta. The code has not had an independent security audit yet: use small amounts.
