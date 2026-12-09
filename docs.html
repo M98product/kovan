@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Docs — Kovan, the Elysium wallet</title>
+<meta name="description" content="How to create, use and protect your Kovan wallet on Elysium: recovery phrase, two signatures, sending, receiving, network details.">
+<meta name="theme-color" content="#05161a">
+<link rel="icon" href="/img/icon-32.png?v=11" type="image/png" sizes="32x32">
+<link rel="icon" href="/img/icon.svg?v=11" type="image/svg+xml">
+<link rel="canonical" href="https://kovanwallet.com/docs">
+<link rel="stylesheet" href="/css/kovan.css?v=11">
+<link rel="stylesheet" href="/css/site.css?v=11">
+<link rel="stylesheet" href="/css/docs.css?v=11">
+<script src="/js/config.js?v=11" defer></script>
+<script src="/js/site.js?v=11" defer></script>
+<script src="/js/docs.js?v=11" defer></script>
+<script src="/js/motion.js?v=11" defer></script>
+</head>
+<body class="site docs-page">
+<header class="top">
+  <nav class="l" aria-label="Main">
+    <div class="drop">
+      <button type="button" aria-expanded="false" aria-controls="p-wallet">Wallet<i aria-hidden="true"></i></button>
+      <div class="panel" id="p-wallet">
+        <a href="/app"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h2M3 9l13-4"/></svg><span><b>Open the wallet</b><small>Make one in two minutes. No email, no account.</small></span></a>
+        <a href="/#two"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/></svg><span><b>Two signatures</b><small>Password, then the address check, on every payment.</small></span></a>
+        <a href="/#try"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><b>Try it</b><small>Turn both keys and watch the lock open.</small></span></a>
+      </div>
+    </div>
+    <div class="drop">
+      <button type="button" aria-expanded="false" aria-controls="p-chain"><img class="ely" src="/img/elysium.png?v=11" alt="" width="18" height="18">Elysium<i aria-hidden="true"></i></button>
+      <div class="panel" id="p-chain">
+        <a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span><b>Explorer</b><small>Look up any block, payment or address.</small></span><span class="tag live">Live</span></a>
+        <a href="/#live"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span><b>The network now</b><small>Blocks, fees and price, read live.</small></span></a>
+      </div>
+    </div>
+    <div class="drop">
+      <button type="button" aria-expanded="false" aria-controls="p-learn">Learn<i aria-hidden="true"></i></button>
+      <div class="panel" id="p-learn">
+        <a href="/docs"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h10l4 4v12H5z"/><path d="M14 4v5h5M8 13h8M8 17h6"/></svg><span><b>Docs</b><small>The full guide: create, send, stay safe.</small></span></a><a href="/#start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h10M4 18h6"/></svg><span><b>How it works</b><small>Three steps, in plain words.</small></span></a>
+        <a href="/#rules"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg><span><b>Security</b><small>What Kovan checks before it signs.</small></span></a>
+        <a href="/#faq"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01"/></svg><span><b>Questions</b><small>Lost password, networks, fees.</small></span></a>
+      </div>
+    </div>
+  </nav>
+  <a class="logo" href="/" aria-label="Kovan home"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M14 8h9a3 3 0 0 1 3 3v15.5L44.8 8.9A3 3 0 0 1 47 8h7.2c2.7 0 4 3.2 2.1 5.1L35.6 33.6 22.4 46.8V53a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z"/><path d="M39.4 37.4 56.3 51c2 1.9.7 5-2 5h-7.6a3 3 0 0 1-2.1-.9L33.2 43.6z" fill="#34b7dd"/></svg>Kovan</a>
+  <div class="cta">
+    <button class="ca" type="button" data-ca title="Copy the contract address"><span class="ca-k">CA:</span><span class="ca-v" data-ca-v>soon</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+    <a class="btn main btn-sm" href="/app">Open wallet</a>
+  </div>
+  <details class="menu"><summary><span class="o">Menu</span><span class="c">Close</span></summary>
+    <div class="drawer">
+      <p class="grp">Wallet</p><a href="/app">Open the wallet</a><a href="/#two">Two signatures</a><a href="/#try">Try it</a>
+      <p class="grp">Elysium</p><a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener noreferrer">Explorer <span class="tag live">Live</span></a><a href="/#live">The network now</a>
+      <p class="grp">Learn</p><a href="/docs">Docs</a><a href="/#start">How it works</a><a href="/#rules">Security</a><a href="/#faq">Questions</a>
+    </div>
+  </details>
+</header>
+<main id="main" class="docs">
+  <nav class="dside" aria-label="Docs">
+    <input class="dsearch" type="search" placeholder="Search the docs" aria-label="Search the docs">
+    <p class="grp">Getting started</p><a href="#what">What is Kovan</a><a href="#requirements">What you need</a><a href="#open">Open the wallet</a><p class="grp">Your wallet</p><a href="#create">Create a wallet</a><a href="#phrase">The recovery phrase</a><a href="#import">Import a wallet</a><a href="#password">Password and unlocking</a><p class="grp">Using Kovan</p><a href="#send">Send HYPE</a><a href="#receive">Receive</a><a href="#activity">Activity</a><a href="#fees">Fees</a><p class="grp">Security</p><a href="#model">How your key is protected</a><a href="#checks">What Kovan checks before it signs</a><a href="#session">Auto-lock and clipboard</a><a href="#limits">What Kovan cannot protect you from</a><p class="grp">Elysium</p><a href="#network">Network details</a><a href="#fund">Add HYPE to your wallet</a><a href="#token">The Kovan token</a><p class="grp">Help</p><a href="#trouble">Troubleshooting</a><a href="#glossary">Glossary</a>
+  </nav>
+  <article class="dmain">
+    <span class="kick">DOCUMENTATION</span>
+    <h1>Kovan docs</h1>
+    <p class="intro">Everything about your wallet on Elysium: making it, using it, and keeping it safe. Five minutes of reading.</p>
+    <section id="what"><h2><span class="n">01 · GETTING STARTED</span>What is Kovan</h2><p>Kovan is a <strong>self-custody wallet for Elysium</strong>, the Hyperliquid layer 2. It runs in your browser: your key is created and encrypted on your device, and no server ever receives it.</p>
+<p>Every payment is <strong>signed twice</strong>: first with your password, then with your check of the address you are paying. Nothing leaves by mistake.</p>
+<div class="callout"><span>✦</span><div><b>Kovan only signs for Elysium mainnet</b> (chain ID 99901). It refuses to sign if the network reports anything else.</div></div></section>
+<section id="requirements"><h2><span class="n">02 · GETTING STARTED</span>What you need</h2><ul><li>A recent browser: Chrome, Brave, Edge, Safari or Firefox, on a computer or a phone.</li><li>A pen and a sheet of paper, for your 12-word recovery phrase.</li><li>Some HYPE on Elysium to pay network fees when you send.</li></ul>
+<p>Nothing to install, no email and no account.</p></section>
+<section id="open"><h2><span class="n">03 · GETTING STARTED</span>Open the wallet</h2><p>Go to <a href="/app">kovanwallet.com/app</a>. The first time, Kovan asks you to create or import a wallet. Afterwards it opens on the unlock screen and asks for your password.</p>
+<p>Tip: on a phone, use your browser's "Add to home screen" to open Kovan like an app.</p></section>
+<section id="create"><h2><span class="n">04 · YOUR WALLET</span>Create a wallet</h2><ol class="steps-d"><li><strong>Create a new wallet.</strong> Kovan makes a random 12-word recovery phrase on your device (BIP-39).</li><li><strong>Reveal and write down the words</strong>, in order, on paper. The <code>Copy</code> button puts the phrase on your clipboard for 60 seconds, for a password manager you trust.</li><li><strong>Check your copy.</strong> Kovan asks for 3 of the 12 words. Pick the right one for each position.</li><li><strong>Choose a password</strong> of at least 10 characters. It encrypts the wallet on this device.</li></ol></section>
+<section id="phrase"><h2><span class="n">05 · YOUR WALLET</span>The recovery phrase</h2><p>The 12 words <strong>are</strong> your wallet. Anyone who has them can take everything, on any wallet app, without your password.</p>
+<ul><li>Keep it on paper, offline, somewhere safe. Two copies in two places is better.</li><li>Never type it into a website, a chat, an email or a screenshot.</li><li>Nobody from Kovan or Elysium will ever ask you for it.</li></ul>
+<p>You can see it again later in <strong>Security → Show recovery phrase</strong>, after entering your password.</p></section>
+<section id="import"><h2><span class="n">06 · YOUR WALLET</span>Import a wallet</h2><p>Already have a wallet? Choose <strong>Import recovery phrase</strong> (12 to 24 words) or <strong>Import private key</strong> (64 hexadecimal characters). Kovan uses the standard Ethereum path <code>m/44'/60'/0'/0/0</code>, so the address is the same as in MetaMask or Rabby.</p></section>
+<section id="password"><h2><span class="n">07 · YOUR WALLET</span>Password and unlocking</h2><p>Your password opens the wallet on this device and gives the first signature of every payment. It is stretched 600,000 times (PBKDF2-SHA256) before it becomes a key, so guessing it is slow.</p>
+<p>After 5 wrong attempts Kovan makes you wait, and the wait grows with each new attempt.</p>
+<div class="callout warn"><span>!</span><div><b>Forgot your password?</b> Nobody can reset it. Use <em>Forgot it? Restore with your recovery phrase</em> on the unlock screen, then choose a new password.</div></div></section>
+<section id="send"><h2><span class="n">08 · USING KOVAN</span>Send HYPE</h2><ol class="steps-d"><li>Open <strong>Send</strong>, paste the recipient address and type an amount. <code>Max</code> keeps enough for the fee.</li><li>Press <strong>Review</strong>. Kovan checks the network, estimates the fee and shows everything: amount, fee, total, recipient and network.</li><li><strong>Signature 1:</strong> type your password.</li><li><strong>Signature 2:</strong> type the <strong>last 4 characters</strong> of the recipient address, after checking it with the person you are paying.</li><li>Kovan signs and sends. A payment on Elysium is usually confirmed in under a second.</li></ol></section>
+<section id="receive"><h2><span class="n">09 · USING KOVAN</span>Receive</h2><p>Open <strong>Receive</strong> to see your address and its QR code. Send only <strong>HYPE on Elysium</strong> (chain 99901) to it. Funds sent from another network may not arrive here.</p></section>
+<section id="activity"><h2><span class="n">10 · USING KOVAN</span>Activity</h2><p>The <strong>Activity</strong> tab lists the payments sent from this browser, with their status. Incoming payments and the full history are on the <a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener noreferrer">Elysium explorer</a>, linked from the same tab.</p></section>
+<section id="fees"><h2><span class="n">11 · USING KOVAN</span>Fees</h2><p>Kovan adds <strong>no fee of its own</strong>. You only pay the Elysium network fee, in HYPE, which is a tiny fraction of a cent. The review screen shows the maximum fee before you sign; you usually pay less.</p></section>
+<section id="model"><h2><span class="n">12 · SECURITY</span>How your key is protected</h2><table><tr><th>What</th><th>How</th></tr>
+<tr><td>Key storage</td><td>Encrypted in your browser with AES-256-GCM (Web Crypto). Never sent anywhere.</td></tr>
+<tr><td>Password</td><td>PBKDF2-SHA256, 600,000 rounds, random salt.</td></tr>
+<tr><td>While signing</td><td>The key is decrypted only for the instant it signs, then dropped.</td></tr>
+<tr><td>Page code</td><td>A strict content security policy: no outside scripts, no trackers. The page talks only to the Elysium RPC and a price feed.</td></tr></table></section>
+<section id="checks"><h2><span class="n">13 · SECURITY</span>What Kovan checks before it signs</h2><ul><li><strong>Network:</strong> the RPC must answer chain ID 99901, and every transaction carries that chain ID.</li><li><strong>Checksum:</strong> an address whose capital letters do not match its checksum is refused.</li><li><strong>Look-alikes:</strong> an address that starts and ends like one you paid before is blocked until you compare them side by side. This stops address poisoning.</li><li><strong>First payment:</strong> a new recipient is flagged so you check it twice.</li><li><strong>Recipient check:</strong> you type the last 4 characters of the address before Kovan signs.</li></ul></section>
+<section id="session"><h2><span class="n">14 · SECURITY</span>Auto-lock and clipboard</h2><p>Kovan locks itself after 5 minutes without activity (choose 1, 5, 15 or 30 minutes in <strong>Security</strong>). Addresses and phrases you copy are wiped from the clipboard after 60 seconds.</p></section>
+<section id="limits"><h2><span class="n">15 · SECURITY</span>What Kovan cannot protect you from</h2><div class="callout bad"><span>!</span><div><b>Be honest with yourself about these.</b> Kovan cannot help if someone has your recovery phrase, if malware controls your computer, or if you knowingly send to a scammer's address and confirm it.</div></div>
+<p>Keep your device up to date, install browser extensions only from sources you trust, and always check the address with the person you are paying.</p></section>
+<section id="network"><h2><span class="n">16 · ELYSIUM</span>Network details</h2><table><tr><th>Setting</th><th>Value</th></tr>
+<tr><td>Network</td><td>Elysium mainnet</td></tr>
+<tr><td>Chain ID</td><td><div class="copyline"><code>99901</code><button class="cp" data-copy="99901"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy</button></div></td></tr>
+<tr><td>Gas token</td><td>HYPE (18 decimals)</td></tr>
+<tr><td>Public RPC</td><td><div class="copyline"><code>https://rpc.elysium.kinetiq.xyz</code><button class="cp" data-copy="https://rpc.elysium.kinetiq.xyz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy</button></div></td></tr>
+<tr><td>Explorer</td><td><a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener noreferrer">elysium.kinetiq.xyz/explorer</a></td></tr></table>
+<p>The public RPC is free and shared by everyone, so it can be slower at busy times.</p></section>
+<section id="fund"><h2><span class="n">17 · ELYSIUM</span>Add HYPE to your wallet</h2><p>Elysium uses HYPE bridged 1:1 from HyperEVM. To fund your Kovan address, use the <a href="https://elysium.kinetiq.xyz/bridge" target="_blank" rel="noopener noreferrer">Elysium bridge</a> from another wallet, or ask someone to send you HYPE on Elysium. Copy your address from <strong>Receive</strong>.</p></section>
+<section id="token"><h2><span class="n">18 · ELYSIUM</span>The Kovan token</h2><p>The contract address (CA) is shown in the header of every page. Click it to copy it.</p>
+<div class="copyline"><code data-ca-full>Not published yet</code><button class="cp" data-copy-ca><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy</button></div>
+<div class="callout warn"><span>!</span><div><b>Only trust the CA shown on kovanwallet.com.</b> Fake tokens often copy a project's name.</div></div></section>
+<section id="trouble"><h2><span class="n">19 · HELP</span>Troubleshooting</h2><table><tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>Balance shows —</td><td>The public RPC may be busy. Wait a few seconds; Kovan retries every 8 seconds.</td></tr>
+<tr><td>"Wrong chain"</td><td>The RPC answered another network. Kovan refuses to sign; try again later.</td></tr>
+<tr><td>Payment pending</td><td>Open it on the explorer from Activity. Elysium usually confirms in under a second.</td></tr>
+<tr><td>Site looks old</td><td>Reload with Ctrl + F5 (Cmd + Shift + R on a Mac).</td></tr>
+<tr><td>New computer</td><td>Import your recovery phrase there and choose a password.</td></tr></table></section>
+<section id="glossary"><h2><span class="n">20 · HELP</span>Glossary</h2><table><tr><th>Word</th><th>Meaning</th></tr>
+<tr><td>Self-custody</td><td>You alone hold the key to your funds.</td></tr>
+<tr><td>Recovery phrase</td><td>12 words that rebuild your wallet anywhere.</td></tr>
+<tr><td>Signature</td><td>Your approval of one payment. Kovan asks for two.</td></tr>
+<tr><td>Chain ID</td><td>The number that names a network. Elysium is 99901.</td></tr>
+<tr><td>Gas</td><td>The network fee, paid in HYPE.</td></tr>
+<tr><td>Address poisoning</td><td>A scam that plants a look-alike address in your history.</td></tr></table></section>
+
+    <div class="dnav"><a class="btn btn-ghost" href="/">Back to the site</a><a class="btn main" href="/app">Open the wallet</a></div>
+  </article>
+  <aside class="toc" aria-label="On this page"><p>ON THIS PAGE</p><a href="#what">What is Kovan</a><a href="#requirements">What you need</a><a href="#open">Open the wallet</a><a href="#create">Create a wallet</a><a href="#phrase">The recovery phrase</a><a href="#import">Import a wallet</a><a href="#password">Password and unlocking</a><a href="#send">Send HYPE</a><a href="#receive">Receive</a><a href="#activity">Activity</a><a href="#fees">Fees</a><a href="#model">How your key is protected</a><a href="#checks">What Kovan checks before it signs</a><a href="#session">Auto-lock and clipboard</a><a href="#limits">What Kovan cannot protect you from</a><a href="#network">Network details</a><a href="#fund">Add HYPE to your wallet</a><a href="#token">The Kovan token</a><a href="#trouble">Troubleshooting</a><a href="#glossary">Glossary</a></aside>
+</main>
+<div class="wrap"><footer class="foot">
+  <a class="brand" href="/"><img src="/img/logo.svg?v=11" alt="" width="24" height="24">Kovan</a>
+  <nav><a href="/docs">Docs</a><a href="/#rules">Security</a><a href="/#faq">Questions</a><a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener noreferrer">Elysium explorer</a></nav>
+  <span>© 2026 Kovan · kovanwallet.com</span>
+</footer></div>
+</body>
+</html>

@@ -269,3 +269,10 @@ main{counter-reset:sec}
 @keyframes stamp{0%{transform:scale(1)}30%{transform:scale(.94)}100%{transform:scale(1)}}
 .btn.stamp::after{animation:etch .5s ease-out}
 @keyframes etch{0%{box-shadow:inset 0 0 0 3px var(--fill),inset 0 0 0 4px var(--accent),0 0 0 0 rgba(52,183,221,.6)}100%{box-shadow:inset 0 0 0 3px var(--fill),inset 0 0 0 4px var(--etch),0 0 0 0 rgba(52,183,221,0)}}
+
+.ely{display:inline-block;width:18px;height:18px;border-radius:50%;flex:none}
+.facts .ely{width:16px;height:16px}
+.tk-ely{display:inline-flex;align-items:center;gap:8px}
+.tokw{position:relative;width:30px;height:30px;flex:none}
+.tokw .hype{width:30px;height:30px}
+.tokw .badge{position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px #0b2a32}
