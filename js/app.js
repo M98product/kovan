@@ -162,7 +162,7 @@ function obShell(inner, top = '') {
   root().innerHTML = `
   <div class="ob">
     <div class="ob-sky" aria-hidden="true"></div>
-    <div class="ob-top"><a class="brand" href="/"><img src="/img/logo.svg?v=11" alt="" width="26" height="26">Kovan</a>${top}</div>
+    <div class="ob-top"><a class="brand" href="/"><img src="/img/logo.svg?v=12" alt="" width="26" height="26">Kovan</a>${top}</div>
     <div class="ob-center">${inner}</div>
   </div>`;
 }
@@ -171,7 +171,7 @@ function renderWelcome() {
   S.pending = null;
   obShell(`
   <div class="sheet">
-    <div class="sheet-logo"><img src="/img/logo.svg?v=11" alt=""></div>
+    <div class="sheet-logo"><img src="/img/logo.svg?v=12" alt=""></div>
     <div class="sheet-h center"><h1>Kovan Wallet</h1><p>Self-custody on Elysium. Two signatures on every transaction.</p></div>
     <div class="sheet-b">
       ${S.replace ? alertBox('warn', 'Restoring will <b>replace the wallet saved in this browser</b>. Make sure you have its recovery phrase.') : ''}
@@ -354,7 +354,7 @@ async function finishCreate(password, f2) {
       <p style="margin:6px 0 0;color:var(--ink-2);font-size:14px">Encrypted with your password. Every payment will ask for two signatures.</p>
       <div class="line-kv" style="text-align:left;margin-top:8px">
         <div><dt>Address</dt><dd class="mono">${short(address)}</dd></div>
-        <div><dt>Network</dt><dd class="elyrow"><img class="ely" src="/img/elysium.png?v=11" alt="" width="16" height="16">Elysium · 99901</dd></div>
+        <div><dt>Network</dt><dd class="elyrow"><img class="ely" src="/img/elysium.png?v=12" alt="" width="16" height="16">Elysium · 99901</dd></div>
       </div>
       <button class="btn btn-ink btn-lg btn-block" id="go">Open wallet</button>
     </div>
@@ -367,7 +367,7 @@ function renderUnlock() {
   if (!Vault.exists()) return renderWelcome();
   obShell(`
   <div class="sheet">
-    <div class="sheet-logo"><img src="/img/logo.svg?v=11" alt=""></div>
+    <div class="sheet-logo"><img src="/img/logo.svg?v=12" alt=""></div>
     <div class="sheet-h center"><h1>Welcome back</h1><p>Enter your password to open the wallet.</p></div>
     <div class="sheet-b">
       <input class="input" id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
@@ -403,7 +403,7 @@ function renderShell() {
   root().innerHTML = `
   <div class="shell">
     <aside class="side">
-      <a class="brand" href="/"><img src="/img/logo.svg?v=11" alt="" width="20" height="20">Kovan</a>
+      <a class="brand" href="/"><img src="/img/logo.svg?v=12" alt="" width="20" height="20">Kovan</a>
       <ul class="side-nav">${tabs.map(([k, l, ic]) => `<li><button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${ic}<span>${l}</span></button></li>`).join('')}</ul>
       <div class="side-foot"><div class="netcard">
         <div class="r"><span>Network</span><b data-live="net" class="elyrow">Elysium</b></div>
@@ -428,7 +428,7 @@ function renderShell() {
       </dl>
       <h3 style="border-top:0">Network</h3>
       <dl class="kv">
-        <div><dt>Chain</dt><dd class="elyrow"><img class="ely" src="/img/elysium.png?v=11" alt="" width="16" height="16">Elysium · 99901</dd></div>
+        <div><dt>Chain</dt><dd class="elyrow"><img class="ely" src="/img/elysium.png?v=12" alt="" width="16" height="16">Elysium · 99901</dd></div>
         <div><dt>Chain check</dt><dd data-live="chk">…</dd></div>
         <div><dt>RPC</dt><dd class="mono" style="font-size:11px">rpc.elysium.kinetiq.xyz</dd></div>
         <div><dt>Latency</dt><dd class="tnum" data-live="lat">—</dd></div>
@@ -459,7 +459,7 @@ function paintLive() {
   set('block', S.block != null ? S.block.toLocaleString('en-US') : '—');
   set('lat', S.latency != null ? S.latency + ' ms' : '—');
   $$('[data-live="chk"]').forEach(e => { e.innerHTML = S.chainOk === true ? '<span class="ok-t">99901 ✓</span>' : S.chainOk === false ? '<span class="bad-t">Wrong chain</span>' : '<span class="warn-t">Unreachable</span>'; });
-  $$('[data-live="net"]').forEach(e => { e.innerHTML = `<span class="dot ${S.chainOk === true ? 'ok' : S.chainOk === false ? 'bad' : 'warn'}"></span> <img class="ely" src="/img/elysium.png?v=11" alt="" width="16" height="16"> Elysium`; });
+  $$('[data-live="net"]').forEach(e => { e.innerHTML = `<span class="dot ${S.chainOk === true ? 'ok' : S.chainOk === false ? 'bad' : 'warn'}"></span> <img class="ely" src="/img/elysium.png?v=12" alt="" width="16" height="16"> Elysium`; });
   set('bal', S.balance != null ? fmtHype(S.balance, 6) : '—');
   const usd = weiToUsd(S.balance);
   set('usd', usd != null ? '≈ ' + fmtUsd(usd) : '');
@@ -486,7 +486,7 @@ function viewWallet() {
     </div>
     <div class="box">
       <div class="box-h"><span>Assets</span><span>Elysium</span></div>
-      <div class="row"><span class="tokw"><img class="tok" src="/img/elysium.png?v=11" alt="Elysium"><img class="badge" src="/img/hype.svg?v=11" alt="HYPE"></span><span class="grow"><span class="t">HYPE</span><br><span class="s">Elysium · gas token · <span data-live="px">—</span> <span data-live="chg"></span></span></span><span class="r"><span class="t tnum" data-live="bal">—</span><br><span class="s tnum" data-live="usd"></span></span></div>
+      <div class="row"><span class="tokw"><img class="tok" src="/img/elysium.png?v=12" alt="Elysium"><img class="badge" src="/img/hype.svg?v=12" alt="HYPE"></span><span class="grow"><span class="t">HYPE</span><br><span class="s">Elysium · gas token · <span data-live="px">—</span> <span data-live="chg"></span></span></span><span class="r"><span class="t tnum" data-live="bal">—</span><br><span class="s tnum" data-live="usd"></span></span></div>
     </div>
     <div class="box">
       <div class="box-h"><span>Recent</span><a href="#" data-to="activity">See all</a></div>
@@ -517,7 +517,7 @@ function viewSend() {
       <div class="amt-tools"><span>HYPE</span><button class="mini" id="max">Max</button></div></div>
       <div class="hint tnum" id="amt-info">Available: <span data-live="bal">—</span> HYPE</div></label>
     <dl class="line-kv">
-      <div><dt>Network</dt><dd class="elyrow"><img class="ely" src="/img/elysium.png?v=11" alt="" width="16" height="16">Elysium · 99901</dd></div>
+      <div><dt>Network</dt><dd class="elyrow"><img class="ely" src="/img/elysium.png?v=12" alt="" width="16" height="16">Elysium · 99901</dd></div>
       <div><dt>Network fee</dt><dd class="tnum" id="fee">—</dd></div>
     </dl>
     <div class="err" id="err"></div>
@@ -605,7 +605,7 @@ async function buildReview() {
     <dl class="line-kv">
       <div><dt>From</dt><dd class="mono" style="font-size:13px">${short(S.address)}</dd></div>
       <div><dt>To</dt><dd><div class="addr-big" style="text-align:right">${hl(to)}</div></dd></div>
-      <div><dt>Network</dt><dd class="elyrow"><img class="ely" src="/img/elysium.png?v=11" alt="" width="16" height="16">Elysium · chain 99901 <span class="ok-t">✓</span></dd></div>
+      <div><dt>Network</dt><dd class="elyrow"><img class="ely" src="/img/elysium.png?v=12" alt="" width="16" height="16">Elysium · chain 99901 <span class="ok-t">✓</span></dd></div>
       <div><dt>Network fee (max)</dt><dd class="tnum">${fmtHype(fee.total, 8)} HYPE</dd></div>
       <div><dt>Total (max)</dt><dd class="tnum">${fmtHype(value + fee.total, 8)} HYPE</dd></div>
       <div><dt>Signatures</dt><dd>2 of 2 required</dd></div>
@@ -750,7 +750,7 @@ function viewReceive() {
   const qr = qrcode(0, 'H'); qr.addData(S.address); qr.make();
   $('#view').innerHTML = `
   <div class="stack fadein">
-    <div class="qr"><div>${qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true })}</div><div class="qlogo"><img src="/img/logo.svg?v=11" alt=""></div></div>
+    <div class="qr"><div>${qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true })}</div><div class="qlogo"><img src="/img/logo.svg?v=12" alt=""></div></div>
     <div class="addr-big center">${hl(S.address)}</div>
     <button class="btn btn-ink btn-lg btn-block" id="cp">${I.copy.replace('<svg', '<svg width="15" height="15"')} Copy address</button>
     ${alertBox('info', 'Send only <b>HYPE on Elysium</b> (chain 99901) to this address. Funds sent from another network may not arrive here.')}

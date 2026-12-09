@@ -59,7 +59,7 @@
   // ---- hero engraving (starts once the intro has lifted)
   const wide = () => innerWidth > 900;
   (window.kovanOpened || Promise.resolve()).then(() => Engrave.mount($('#scene'), {
-    src: '/art/padlock.png?v=11', guilloche: true, interactive: true, intro: true, keys: KEYS, breathe: 1.1, ripple: true, scrollPush: true,
+    src: '/art/padlock.png?v=12', guilloche: true, interactive: true, intro: true, keys: KEYS, breathe: 1.1, ripple: true, scrollPush: true,
     spacing: 4, maxW: 2.9, bend: 16, color: '#d4eef7',
     rays: true,
     fit: (W, H) => wide() ? { x: .69, y: .43, h: Math.min(.8, W / H * .55) } : { x: .5, y: .2, h: .32 },
@@ -74,7 +74,7 @@
 
   // ---- two-keys demo
   let demo = null;
-  Engrave.mount($('#demo'), { src: '/art/padlock.png?v=11', interactive: true, intro: true, keys: KEYS, shackleV: .372, ripple: true, breathe: .6, spacing: 3.6, maxW: 2.6, bend: 12, color: '#d4eef7', fit: { x: .5, y: .5, h: .98 } }).then(h => demo = h);
+  Engrave.mount($('#demo'), { src: '/art/padlock.png?v=12', interactive: true, intro: true, keys: KEYS, shackleV: .372, ripple: true, breathe: .6, spacing: 3.6, maxW: 2.6, bend: 12, color: '#d4eef7', fit: { x: .5, y: .5, h: .98 } }).then(h => demo = h);
   const state = { 1: false, 2: false };
   const out = $('#out');
   $$('[data-sig]').forEach(b => b.addEventListener('click', () => {
@@ -92,7 +92,7 @@
       const el = e.target; io.unobserve(el);
       if (el.matches('canvas[data-art]')) {
         const col = el.closest('.art-col');
-        Engrave.mount(el, { src: el.dataset.art + '?v=11', intro: true, animate: false, interactive: true, spacing: col ? 3 : 3.5, maxW: col ? 2.2 : 2.6, bend: col ? 6 : 10, color: '#cfe9f2', fit: { x: .5, y: .5, h: .98 } });
+        Engrave.mount(el, { src: el.dataset.art + '?v=12', intro: true, animate: false, interactive: true, spacing: col ? 3 : 3.5, maxW: col ? 2.2 : 2.6, bend: col ? 6 : 10, color: '#cfe9f2', fit: { x: .5, y: .5, h: .98 } });
       } else el.classList.add('in');
     }
   }, { rootMargin: '0px 0px -8% 0px' });

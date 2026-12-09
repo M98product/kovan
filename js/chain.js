@@ -117,8 +117,8 @@ window.Chain = (() => {
       if (b.k) {
         ctx.save(); ctx.translate(px * dpr, py * dpr); const sc = ps / 64 * dpr; ctx.scale(sc, sc);
         ctx.fillStyle = b.seal ? `rgb(${OK})` : '#e8eef0';
-        ctx.fill(new Path2D('M14 8h9a3 3 0 0 1 3 3v15.5L44.8 8.9A3 3 0 0 1 47 8h7.2c2.7 0 4 3.2 2.1 5.1L35.6 33.6 22.4 46.8V53a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z'));
-        ctx.fillStyle = `rgb(${ACC})`; ctx.fill(new Path2D('M39.4 37.4 56.3 51c2 1.9.7 5-2 5h-7.6a3 3 0 0 1-2.1-.9L33.2 43.6z'));
+        ctx.fill(new Path2D('M30.6 8.58A12.5 12.5 0 0 0 24.8 31.2L21.4 51a3.4 3.4 0 0 0 3.35 4H30.6Z'));
+        ctx.fillStyle = `rgb(${ACC})`; ctx.fill(new Path2D('M33.4 8.58A12.5 12.5 0 0 1 39.2 31.2L42.6 51a3.4 3.4 0 0 1-3.35 4H33.4Z'));
         ctx.restore();
       } else {
         const c = ps / 5, r = c * .26;
