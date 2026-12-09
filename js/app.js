@@ -162,7 +162,7 @@ function obShell(inner, top = '') {
   root().innerHTML = `
   <div class="ob">
     <div class="ob-sky" aria-hidden="true"></div>
-    <div class="ob-top"><a class="brand" href="/"><img src="/img/logo.svg?v=4" alt="" width="26" height="26">Kovan</a>${top}</div>
+    <div class="ob-top"><a class="brand" href="/"><img src="/img/logo.svg?v=5" alt="" width="26" height="26">Kovan</a>${top}</div>
     <div class="ob-center">${inner}</div>
   </div>`;
 }
@@ -171,7 +171,7 @@ function renderWelcome() {
   S.pending = null;
   obShell(`
   <div class="sheet">
-    <div class="sheet-logo"><img src="/img/logo.svg?v=4" alt=""></div>
+    <div class="sheet-logo"><img src="/img/logo.svg?v=5" alt=""></div>
     <div class="sheet-h center"><h1>Kovan Wallet</h1><p>Self-custody on Elysium. Two signatures on every transaction.</p></div>
     <div class="sheet-b">
       ${S.replace ? alertBox('warn', 'Restoring will <b>replace the wallet saved in this browser</b>. Make sure you have its recovery phrase.') : ''}
@@ -394,7 +394,7 @@ async function finishCreate(password, f2) {
   <div class="sheet">
     <div class="sheet-b center" style="padding-top:30px">
       <div class="big-ok">${I.check}</div>
-      <h1 style="margin:14px 0 0;font-size:26px;font-weight:500;letter-spacing:-.03em">Wallet ready</h1>
+      <h1 style="margin:14px 0 0;font-size:34px;font-weight:500;letter-spacing:.04em;text-transform:uppercase">Wallet ready</h1>
       <p style="margin:6px 0 0;color:var(--ink-2);font-size:14px">Locked twice: password and ${f2.type === 'passkey' ? 'passkey' : 'signing code'}.</p>
       <div class="line-kv" style="text-align:left;margin-top:8px">
         <div><dt>Address</dt><dd class="mono">${short(address)}</dd></div>
@@ -411,7 +411,7 @@ function renderUnlock() {
   if (!Vault.exists()) return renderWelcome();
   obShell(`
   <div class="sheet">
-    <div class="sheet-logo"><img src="/img/logo.svg?v=4" alt=""></div>
+    <div class="sheet-logo"><img src="/img/logo.svg?v=5" alt=""></div>
     <div class="sheet-h center"><h1>Welcome back</h1><p>Enter your password to open the wallet.</p></div>
     <div class="sheet-b">
       <input class="input" id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
@@ -447,7 +447,7 @@ function renderShell() {
   root().innerHTML = `
   <div class="shell">
     <aside class="side">
-      <a class="brand" href="/"><img src="/img/logo.svg?v=4" alt="" width="20" height="20">Kovan</a>
+      <a class="brand" href="/"><img src="/img/logo.svg?v=5" alt="" width="20" height="20">Kovan</a>
       <ul class="side-nav">${tabs.map(([k, l, ic]) => `<li><button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${ic}<span>${l}</span></button></li>`).join('')}</ul>
       <div class="side-foot"><div class="netcard">
         <div class="r"><span>Network</span><b data-live="net">Elysium</b></div>
@@ -530,7 +530,7 @@ function viewWallet() {
     </div>
     <div class="box">
       <div class="box-h"><span>Assets</span><span>Elysium</span></div>
-      <div class="row"><img class="tok hype" src="/img/hype.svg?v=4" alt="HYPE"><span class="grow"><span class="t">HYPE</span><br><span class="s">Native gas token · <span data-live="px">—</span> <span data-live="chg"></span></span></span><span class="r"><span class="t tnum" data-live="bal">—</span><br><span class="s tnum" data-live="usd"></span></span></div>
+      <div class="row"><img class="tok hype" src="/img/hype.svg?v=5" alt="HYPE"><span class="grow"><span class="t">HYPE</span><br><span class="s">Native gas token · <span data-live="px">—</span> <span data-live="chg"></span></span></span><span class="r"><span class="t tnum" data-live="bal">—</span><br><span class="s tnum" data-live="usd"></span></span></div>
     </div>
     <div class="box">
       <div class="box-h"><span>Recent</span><a href="#" data-to="activity">See all</a></div>
@@ -777,7 +777,7 @@ function viewReceive() {
   const qr = qrcode(0, 'H'); qr.addData(S.address); qr.make();
   $('#view').innerHTML = `
   <div class="stack fadein">
-    <div class="qr"><div>${qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true })}</div><div class="qlogo"><img src="/img/logo.svg?v=4" alt=""></div></div>
+    <div class="qr"><div>${qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true })}</div><div class="qlogo"><img src="/img/logo.svg?v=5" alt=""></div></div>
     <div class="addr-big center">${hl(S.address)}</div>
     <button class="btn btn-ink btn-lg btn-block" id="cp">${I.copy.replace('<svg', '<svg width="15" height="15"')} Copy address</button>
     ${alertBox('info', 'Send only <b>HYPE on Elysium</b> (chain 99901) to this address. Funds sent from another network may not arrive here.')}

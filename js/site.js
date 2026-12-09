@@ -18,7 +18,7 @@
   let curFrame = -1;
   function layout() {
     const wide = innerWidth > 900;
-    return wide ? { offX: 0.36, offY: -0.02, scale: Math.min(1.05, innerWidth / 1300) } : { offX: 0, offY: 0.44, scale: 0.5 };
+    return wide ? { offX: 0.36, offY: -0.02, scale: Math.min(1.05, innerWidth / 1300) } : { offX: 0, offY: 0.58, scale: 0.4 };
   }
 
   function onScroll() {
