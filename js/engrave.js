@@ -62,6 +62,14 @@ window.Engrave = (() => {
     function guilloche(t) {
       const cx = box.x + box.w / 2, cy = box.y + box.h * .5;
       const R0 = box.h * .2, R1 = Math.hypot(W, H) * .75;
+      if (opts.rays) { // sunburst behind the subject
+        ctx.lineWidth = .8 * dpr;
+        for (let k = 0; k < 72; k++) {
+          const a = k / 72 * Math.PI * 2 + t * .00002;
+          ctx.strokeStyle = `rgba(${opts.gc || '52,183,221'},${k % 3 ? .07 : .14})`;
+          ctx.beginPath(); ctx.moveTo((cx + Math.cos(a) * R0 * 1.6) * dpr, (cy + Math.sin(a) * R0 * 1.6) * dpr); ctx.lineTo((cx + Math.cos(a) * R1) * dpr, (cy + Math.sin(a) * R1) * dpr); ctx.stroke();
+        }
+      }
       ctx.lineWidth = .7 * dpr;
       for (let k = 0; k < 46; k++) {
         const r = R0 + (R1 - R0) * k / 46;

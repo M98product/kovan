@@ -59,18 +59,22 @@
   // ---- hero engraving (starts once the intro has lifted)
   const wide = () => innerWidth > 900;
   (window.kovanOpened || Promise.resolve()).then(() => Engrave.mount($('#scene'), {
-    src: '/art/padlock.png?v=9', guilloche: true, interactive: true, intro: true, keys: KEYS, breathe: 1.1, ripple: true, scrollPush: true,
+    src: '/art/padlock.png?v=10', guilloche: true, interactive: true, intro: true, keys: KEYS, breathe: 1.1, ripple: true, scrollPush: true,
     spacing: 4, maxW: 2.9, bend: 16, color: '#d4eef7',
-    fit: (W, H) => wide() ? { x: .7, y: .54, h: Math.min(.92, 1.05 * W / H * .62) } : { x: .5, y: .3, h: .5 },
+    rays: true,
+    fit: (W, H) => wide() ? { x: .69, y: .43, h: Math.min(.8, W / H * .55) } : { x: .5, y: .2, h: .32 },
   })).then(h => {
     // the hero keyholes glow softly in turn
     if (!h) return;
     let i = 0; setInterval(() => { i = (i + 1) % 4; h.set({ k1: i === 1 || i === 3 ? .8 : 0, k2: i === 2 || i === 3 ? .8 : 0 }); }, 1600);
   });
 
+  // ---- the moving chain of blocks
+  if (window.Chain && $('#chain')) (window.kovanOpened || Promise.resolve()).then(() => Chain.mount($('#chain')));
+
   // ---- two-keys demo
   let demo = null;
-  Engrave.mount($('#demo'), { src: '/art/padlock.png?v=9', interactive: true, intro: true, keys: KEYS, shackleV: .372, ripple: true, breathe: .6, spacing: 3.6, maxW: 2.6, bend: 12, color: '#d4eef7', fit: { x: .5, y: .5, h: .98 } }).then(h => demo = h);
+  Engrave.mount($('#demo'), { src: '/art/padlock.png?v=10', interactive: true, intro: true, keys: KEYS, shackleV: .372, ripple: true, breathe: .6, spacing: 3.6, maxW: 2.6, bend: 12, color: '#d4eef7', fit: { x: .5, y: .5, h: .98 } }).then(h => demo = h);
   const state = { 1: false, 2: false };
   const out = $('#out');
   $$('[data-sig]').forEach(b => b.addEventListener('click', () => {
@@ -88,7 +92,7 @@
       const el = e.target; io.unobserve(el);
       if (el.matches('canvas[data-art]')) {
         const col = el.closest('.art-col');
-        Engrave.mount(el, { src: el.dataset.art + '?v=9', intro: true, animate: false, interactive: true, spacing: col ? 3 : 3.5, maxW: col ? 2.2 : 2.6, bend: col ? 6 : 10, color: '#cfe9f2', fit: { x: .5, y: .5, h: .98 } });
+        Engrave.mount(el, { src: el.dataset.art + '?v=10', intro: true, animate: false, interactive: true, spacing: col ? 3 : 3.5, maxW: col ? 2.2 : 2.6, bend: col ? 6 : 10, color: '#cfe9f2', fit: { x: .5, y: .5, h: .98 } });
       } else el.classList.add('in');
     }
   }, { rootMargin: '0px 0px -8% 0px' });

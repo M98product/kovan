@@ -27,6 +27,13 @@
     addEventListener('animationend', (e) => { if (e.animationName === 'k-come' || e.animationName === 'k-cut') e.target.classList.remove('come', 'cut'); });
   }
 
+  // ---- click: buttons are stamped
+  addEventListener('pointerdown', (e) => {
+    const b = e.target instanceof Element && e.target.closest('.btn, .ca, .copy-chip, .vchip, .opt, .act');
+    if (b) { b.classList.remove('stamp'); void b.offsetWidth; b.classList.add('stamp'); }
+  });
+  addEventListener('animationend', (e) => { if (e.animationName === 'stamp') e.target.classList.remove('stamp'); });
+
   // ---- cursor: a dithered trail of pixels that closes into a turning ring over anything clickable
   if (reduce || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
   const D = 4; // one trail pixel = 4 screen pixels
@@ -34,7 +41,7 @@
   const COLORS = ['#cdeef8', '#7fd3ee', '#34b7dd'];
   const cv = document.createElement('canvas'), x = cv.getContext('2d');
   cv.className = 'trail'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv);
-  let w = 0, h = 0, pts = [], at = null, hot = 0, running = false;
+  let w = 0, h = 0, pts = [], at = null, hot = 0, running = false, bursts = [], sparks = [];
   const fit = () => { w = cv.width = Math.ceil(innerWidth / D); h = cv.height = Math.ceil(innerHeight / D); };
   fit(); addEventListener('resize', fit);
   const LIFE = 460;
@@ -58,6 +65,23 @@
         }
       }
     }
+    // click bursts: an expanding dithered ring and sparks
+    bursts = bursts.filter(b => now - b.t < 620);
+    for (const b of bursts) {
+      const f = (now - b.t) / 620, r = 2 + f * 16, n = Math.round(14 + r * 4);
+      x.fillStyle = COLORS[f < .3 ? 2 : f < .65 ? 1 : 0];
+      for (let k = 0; k < n; k++) {
+        const a = k / n * Math.PI * 2;
+        if ((1 - f) * .95 < BAYER[k & 7][(k >> 3) & 7] / 64) continue;
+        x.fillRect(Math.round(b.x + Math.cos(a) * r), Math.round(b.y + Math.sin(a) * r), 1, 1);
+      }
+    }
+    sparks = sparks.filter(p => now - p.t < 520);
+    for (const p of sparks) {
+      const f = (now - p.t) / 520, d = p.v * (1 - Math.pow(1 - f, 3));
+      x.fillStyle = COLORS[f < .4 ? 2 : 1];
+      if (f < .9) x.fillRect(Math.round(p.x + Math.cos(p.a) * d), Math.round(p.y + Math.sin(p.a) * d + f * f * 4), 1, 1);
+    }
     hot += ((at && at.on ? 1 : 0) - hot) * .22;
     if (at && hot > .04) {
       x.fillStyle = COLORS[2];
@@ -68,7 +92,7 @@
         x.fillRect(Math.round(at.x + r * Math.cos(a)), Math.round(at.y + r * Math.sin(a)), 1, 1);
       }
     }
-    running = pts.length > 0 || hot > .04;
+    running = pts.length > 0 || hot > .04 || bursts.length > 0 || sparks.length > 0;
     if (running) requestAnimationFrame(frame);
   }
   addEventListener('pointermove', (e) => {
@@ -80,4 +104,10 @@
     if (!running) { running = true; requestAnimationFrame(frame); }
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { if (at) at.on = false; });
+  addEventListener('pointerdown', (e) => {
+    const px = e.clientX / D, py = e.clientY / D, t = performance.now();
+    bursts.push({ x: px, y: py, t });
+    for (let k = 0; k < 12; k++) sparks.push({ x: px, y: py, t, a: k / 12 * Math.PI * 2 + Math.random() * .4, v: 8 + Math.random() * 10 });
+    if (!running) { running = true; requestAnimationFrame(frame); }
+  });
 })();
