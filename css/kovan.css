@@ -1,27 +1,28 @@
-/* Kovan — shared design tokens */
-@font-face{font-family:"Cormorant Garamond";src:url(/fonts/cormorant-garamond-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Cormorant Garamond";src:url(/fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Cormorant Garamond";src:url(/fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"Cormorant Garamond";src:url(/fonts/cormorant-garamond-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"Cormorant Garamond";src:url(/fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
-@font-face{font-family:"IBM Plex Mono";src:url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"IBM Plex Mono";src:url(/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+/* Kovan — shared tokens (Elysium blue) */
+@font-face{font-family:"Instrument Serif";src:url(/fonts/instrument-serif-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(/fonts/instrument-serif-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Schibsted Grotesk";src:url(/fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Schibsted Grotesk";src:url(/fonts/schibsted-grotesk-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Schibsted Grotesk";src:url(/fonts/schibsted-grotesk-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(/fonts/geist-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(/fonts/geist-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
 
 :root{
   color-scheme:dark;
-  --ground:#070a12;--surface-1:#0c111c;--surface-2:#121928;--surface-3:#1a2236;
-  --ink:#eef1f7;--ink-2:#aab3c6;--ink-3:#7b8599;--ink-4:#4e576b;
-  --line:rgba(238,241,247,.08);--line-strong:rgba(238,241,247,.15);--line-field:rgba(238,241,247,.3);
-  --accent:#8fa8ff;--accent-2:#cdd8ff;--accent-soft:rgba(143,168,255,.12);--glow:rgba(143,168,255,.35);
-  --ok:#5fe0a3;--bad:#ff7d8c;--warn:#f5c46e;
-  --sans:"Cormorant Garamond",Georgia,"Times New Roman",serif;--serif:"Cormorant Garamond",Georgia,serif;
-  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --display:clamp(2.7rem,6vw,5.4rem);--title:clamp(2rem,3.8vw,3.3rem);
+  /* Elysium palette: brand-950 → brand-50, accent brand-400 #34B7DD */
+  --ground:#05161a;--surface-1:#0a2127;--surface-2:#0f2b33;--surface-3:#163842;
+  --ink:#e8eef0;--ink-2:#b4cbd1;--ink-3:#7c9aa3;--ink-4:#4c6b74;
+  --line:rgba(232,238,240,.1);--line-strong:rgba(232,238,240,.2);--line-field:rgba(232,238,240,.34);
+  --accent:#34b7dd;--accent-2:#9fdff2;--accent-deep:#2d7388;--accent-soft:rgba(52,183,221,.12);--glow:rgba(52,183,221,.35);
+  --ok:#5fe0a3;--bad:#ff8a8a;--warn:#f2c46b;
+  --display:"Instrument Serif",Georgia,serif;
+  --sans:"Schibsted Grotesk",system-ui,-apple-system,Segoe UI,sans-serif;--serif:var(--display);
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --snap:cubic-bezier(.16,1,.3,1);
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--ground)}
-body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-weight:500;font-size:18px;line-height:1.45;font-variant-numeric:lining-nums;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-weight:400;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums}
 a{color:inherit;text-decoration:none}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
@@ -29,39 +30,45 @@ img,svg{display:block}
 .mono{font-family:var(--mono)}
 .tnum{font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-::selection{background:var(--accent);color:#070a12}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+::selection{background:var(--accent);color:#05161a}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
-/* brand */
-.brand{display:inline-flex;align-items:center;gap:12px;font-weight:500;font-size:26px;letter-spacing:.08em;text-transform:uppercase;line-height:1}
-.brand img{width:28px;height:28px}
+.brand{display:inline-flex;align-items:center;gap:9px;font-family:var(--display);font-size:30px;line-height:1;letter-spacing:-.01em}
+.brand img,.brand svg{width:24px;height:24px}
 
-/* buttons — square, serif, uppercase, inner frame */
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;height:56px;padding:0 30px;border:1px solid transparent;border-radius:0;font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;line-height:1;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums;user-select:none;transition:background .15s,color .15s,border-color .15s,transform .12s,opacity .15s}
-.btn::before{content:"";position:absolute;inset:5px;border:1px solid transparent;pointer-events:none;transition:border-color .15s}
+/* Plate buttons: cut corners, outer line + fill + etched inner line */
+.btn{--c:9px;--line:var(--ink);--fill:var(--ink);--etch:rgba(5,22,26,.25);--txt:#05161a;
+  position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 22px;
+  color:var(--txt);font:500 16px/1 var(--sans);letter-spacing:-.005em;white-space:nowrap;
+  transition:transform .12s cubic-bezier(.2,.8,.3,1),color .2s}
+.btn::before,.btn::after{content:"";position:absolute;z-index:-1;pointer-events:none;
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.btn::before{inset:0;background:var(--line);transition:background .2s}
+.btn::after{inset:1px;background:var(--fill);transition:background .2s;box-shadow:inset 0 0 0 3px var(--fill),inset 0 0 0 4px var(--etch)}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:14px;height:14px}
 .btn .arr{display:none}
-.btn svg{width:16px;height:16px}
-.btn-sm{height:44px;padding:0 18px;font-size:15px;letter-spacing:.1em}
-.btn-sm::before{inset:4px}
-.btn-lg{height:64px;padding:0 40px;font-size:19px}
-.btn-ink,.btn-primary,.btn-accent{background:var(--accent-2);border-color:var(--accent-2);color:#070a12}
-.btn-ink::before,.btn-primary::before,.btn-accent::before{border-color:rgba(7,10,18,.28)}
-.btn-ink:hover,.btn-primary:hover,.btn-accent:hover{background:#e4eaff;border-color:#e4eaff}
-.btn-ink:hover::before,.btn-primary:hover::before,.btn-accent:hover::before{border-color:rgba(7,10,18,.45)}
-.btn-ink:active,.btn-primary:active,.btn-accent:active{background:#a9b9f5;border-color:#a9b9f5;transform:translateY(1px)}
-.btn-line,.btn-ghost{background:none;color:var(--ink);border-color:rgba(238,241,247,.55)}
-.btn-line:hover,.btn-ghost:hover{background:var(--ink);border-color:var(--ink);color:#070a12}
-.btn-line:hover::before,.btn-ghost:hover::before{border-color:rgba(7,10,18,.2)}
-.btn-line:active,.btn-ghost:active{transform:translateY(1px)}
-.btn-danger{background:none;color:var(--bad);border-color:rgba(255,125,140,.5)}
-.btn-danger:hover{background:var(--bad);color:#070a12}
+.btn-ink,.btn-primary,.btn.main{--line:#e8eef0;--fill:#dff3f9;--etch:rgba(45,115,136,.5);--txt:#05161a}
+.btn-ink:hover,.btn-primary:hover,.btn.main:hover{--fill:#f2fbfd;--line:#fff}
+.btn-line,.btn-ghost{--line:rgba(159,223,242,.55);--fill:#0c2a32;--etch:rgba(159,223,242,.18);--txt:var(--ink)}
+.btn-line:hover,.btn-ghost:hover{--line:var(--accent-2);--fill:#123943}
+.btn-accent{--line:var(--accent);--fill:var(--accent);--etch:rgba(5,22,26,.3);--txt:#05161a}
+.btn-danger{--line:rgba(255,138,138,.6);--fill:#2a1416;--etch:rgba(255,138,138,.18);--txt:var(--bad)}
+.btn-sm{min-height:38px;padding:0 15px;font-size:14px;--c:7px}
+.btn-lg{min-height:52px;padding:0 26px;font-size:17px;--c:10px}
 .btn[disabled]{opacity:.4;pointer-events:none}
 .btn-block{width:100%}
 
+/* tags */
+.tag{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;font:500 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line-strong);border-radius:3px;color:var(--ink-2);vertical-align:middle}
+.tag.live{color:var(--accent-2);border-color:rgba(52,183,221,.45)}
+.tag.live::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+
 /* inputs */
 .field{display:block}
-.field-label{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
-.input{width:100%;height:50px;border:1px solid var(--line-strong);border-radius:0;font-weight:500;font-size:18px;background:var(--surface-1);padding:0 14px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+.field-label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.input{width:100%;height:48px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface-1);padding:0 14px;font-size:16px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
 .input::placeholder{color:var(--ink-4)}
 .input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);background:var(--surface-2)}
 textarea.input{height:auto;min-height:100px;padding:12px 14px;resize:vertical;line-height:1.55}
@@ -72,5 +79,4 @@ textarea.input{height:auto;min-height:100px;padding:12px 14px;resize:vertical;li
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 .pulse{animation:pulse 2s ease-in-out infinite}
 .ok-t{color:var(--ok)}.bad-t{color:var(--bad)}.warn-t{color:var(--warn)}
-
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#141c33"/><stop offset="1" stop-color="#05070d"/></linearGradient>
-    <linearGradient id="kw" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="56"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c7d1ea"/></linearGradient>
-    <linearGradient id="ka" gradientUnits="userSpaceOnUse" x1="33" y1="56" x2="58" y2="37"><stop offset="0" stop-color="#4f6bff"/><stop offset="1" stop-color="#b3c1ff"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d2d35"/><stop offset="1" stop-color="#041215"/></linearGradient>
+    <linearGradient id="kw" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="56"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3e8"/></linearGradient>
+    <linearGradient id="ka" gradientUnits="userSpaceOnUse" x1="33" y1="56" x2="58" y2="37"><stop offset="0" stop-color="#2d7388"/><stop offset="1" stop-color="#34b7dd"/></linearGradient>
   </defs>
   <rect width="64" height="64" rx="15" fill="url(#bg)"/>
   <rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#ffffff" stroke-opacity=".08"/>
