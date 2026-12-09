@@ -162,7 +162,7 @@ function obShell(inner, top = '') {
   root().innerHTML = `
   <div class="ob">
     <div class="ob-sky" aria-hidden="true"></div>
-    <div class="ob-top"><a class="brand" href="/"><img src="/img/logo.svg?v=6" alt="" width="26" height="26">Kovan</a>${top}</div>
+    <div class="ob-top"><a class="brand" href="/"><img src="/img/logo.svg?v=7" alt="" width="26" height="26">Kovan</a>${top}</div>
     <div class="ob-center">${inner}</div>
   </div>`;
 }
@@ -171,7 +171,7 @@ function renderWelcome() {
   S.pending = null;
   obShell(`
   <div class="sheet">
-    <div class="sheet-logo"><img src="/img/logo.svg?v=6" alt=""></div>
+    <div class="sheet-logo"><img src="/img/logo.svg?v=7" alt=""></div>
     <div class="sheet-h center"><h1>Kovan Wallet</h1><p>Self-custody on Elysium. Two signatures on every transaction.</p></div>
     <div class="sheet-b">
       ${S.replace ? alertBox('warn', 'Restoring will <b>replace the wallet saved in this browser</b>. Make sure you have its recovery phrase.') : ''}
@@ -191,51 +191,60 @@ function renderWelcome() {
   });
 }
 
-function renderCreate() {
-  const w = ethers.Wallet.createRandom();
-  const phrase = w.mnemonic.phrase;
-  S.pending = { payload: { type: 'mnemonic', phrase, path: PATH }, address: w.address };
-  const words = phrase.split(' ');
+function renderCreate(keep) {
+  // keep = true: show the phrase already generated (coming back from the check)
+  if (!(keep && S.pending && S.pending.payload.type === 'mnemonic')) {
+    const w = ethers.Wallet.createRandom();
+    S.pending = { payload: { type: 'mnemonic', phrase: w.mnemonic.phrase, path: PATH }, address: w.address };
+  }
+  const words = S.pending.payload.phrase.split(' ');
   obShell(`
   <div class="sheet">
-    <div class="sheet-h"><button class="back" id="bk">${I.left} Back</button><div class="k" style="margin-top:14px">STEP 1 OF 3</div><h1>Your recovery phrase</h1><p>These 12 words are the wallet. Write them on paper, in order. Anyone who has them can take everything.</p></div>
+    <div class="sheet-h"><button class="back" id="bk">${I.left} Back</button><div class="k" style="margin-top:14px">STEP 1 OF 2</div><h1>Your recovery phrase</h1><p>These 12 words are the wallet. Write them on paper, in order. Anyone who has them can take everything.</p></div>
     <div class="sheet-b">
-      <div class="words blur" id="words">
+      <div class="words-head"><span>${words.length} words · in this order</span><button class="copy-chip" id="cpw" type="button">${I.copy.replace('<svg', '<svg width="13" height="13"')}<span>Copy</span></button></div>
+      <div class="words ${keep ? '' : 'blur'}" id="words">
         ${words.map((x, i) => `<div class="word"><i>${i + 1}</i><span>${esc(x)}</span></div>`).join('')}
-        <div class="words-cover" id="cover"><button id="reveal">${I.eye} Reveal phrase</button></div>
+        ${keep ? '' : `<div class="words-cover" id="cover"><button id="reveal">${I.eye} Reveal phrase</button></div>`}
       </div>
-      ${alertBox('warn', 'Never type these words into a website, a chat or a screenshot. Kovan will never ask you for them.')}
-      <label class="check"><input type="checkbox" id="ok1"> I wrote the 12 words on paper and kept them somewhere safe.</label>
+      ${alertBox('warn', 'Never type these words into a website, a chat or a screenshot. Kovan will never ask you for them. If you copy them, paste them only into a password manager you trust.')}
+      <label class="check"><input type="checkbox" id="ok1"> I wrote the ${words.length} words on paper and kept them somewhere safe.</label>
       <button class="btn btn-ink btn-lg btn-block" id="next" disabled>Continue</button>
     </div>
   </div>`);
-  $('#bk').onclick = renderWelcome;
-  let revealed = false;
-  $('#reveal').onclick = () => { $('#words').classList.remove('blur'); $('#cover').remove(); revealed = true; upd(); };
+  $('#bk').onclick = () => { S.pending = null; renderWelcome(); };
+  let revealed = !!keep;
   const upd = () => { $('#next').disabled = !($('#ok1').checked && revealed); };
+  const rv = $('#reveal'); if (rv) rv.onclick = () => { $('#words').classList.remove('blur'); $('#cover').remove(); revealed = true; upd(); };
+  $('#cpw').onclick = () => { copySecure(S.pending.payload.phrase, 'Recovery phrase copied'); const c = $('#cpw span'); c.textContent = 'Copied'; setTimeout(() => { if (c.isConnected) c.textContent = 'Copy'; }, 1800); };
   $('#ok1').onchange = upd;
-  $('#next').onclick = () => renderVerify(words);
+  $('#next').onclick = () => renderVerify();
 }
 
-function renderVerify(words) {
-  const idx = []; while (idx.length < 3) { const r = crypto.getRandomValues(new Uint32Array(1))[0] % 12; if (!idx.includes(r)) idx.push(r); }
+function renderVerify() {
+  // single source of truth: the phrase stored in S.pending
+  const words = S.pending.payload.phrase.split(' ');
+  const rnd = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+  const idx = []; while (idx.length < 3) { const r = rnd(words.length); if (!idx.includes(r)) idx.push(r); }
   idx.sort((a, b) => a - b);
   const wl = ethers.wordlists.en;
   const choices = idx.map(i => {
     const set = new Set([words[i]]);
-    while (set.size < 6) set.add(Math.random() < .5 ? words[crypto.getRandomValues(new Uint32Array(1))[0] % 12] : wl.getWord(crypto.getRandomValues(new Uint32Array(1))[0] % 2048));
-    return [...set].sort(() => Math.random() - .5);
+    while (set.size < 6) { const w = wl.getWord(rnd(2048)); if (!words.includes(w)) set.add(w); }
+    const arr = [...set];
+    for (let k = arr.length - 1; k > 0; k--) { const j = rnd(k + 1); [arr[k], arr[j]] = [arr[j], arr[k]]; }
+    return arr;
   });
-  const picked = [null, null, null];
+  const picked = [false, false, false];
   obShell(`
   <div class="sheet">
-    <div class="sheet-h"><button class="back" id="bk">${I.left} Back</button><div class="k" style="margin-top:14px">STEP 1 OF 3</div><h1>Check your copy</h1><p>Pick the right word for each position, from your paper.</p></div>
+    <div class="sheet-h"><button class="back" id="bk">${I.left} Back to the words</button><div class="k" style="margin-top:14px">STEP 1 OF 2</div><h1>Check your copy</h1><p>Pick the right word for each position, from your paper.</p></div>
     <div class="sheet-b">
       ${idx.map((i, q) => `<div><div class="vq">Word <b>#${i + 1}</b></div><div class="vchips">${choices[q].map(c => `<button class="vchip" data-q="${q}" data-w="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>`).join('')}
       <button class="btn btn-ink btn-lg btn-block" id="next" disabled>Continue</button>
     </div>
   </div>`);
-  $('#bk').onclick = () => { renderCreateKeep(words); };
+  $('#bk').onclick = () => renderCreate(true);
   $$('.vchip').forEach(b => b.onclick = () => {
     const q = +b.dataset.q;
     $$(`.vchip[data-q="${q}"]`).forEach(x => x.classList.remove('sel', 'wrong'));
@@ -244,11 +253,6 @@ function renderVerify(words) {
     $('#next').disabled = !picked.every(Boolean);
   });
   $('#next').onclick = renderPassword;
-}
-function renderCreateKeep(words) {
-  // go back to the same phrase (do not regenerate)
-  const p = S.pending; renderCreate(); S.pending = p;
-  $$('#words .word span').forEach((s, i) => s.textContent = words[i]);
 }
 
 function renderImportPhrase() {
@@ -315,7 +319,7 @@ function renderPassword() {
   if (!S.pending) return renderWelcome();
   obShell(`
   <div class="sheet">
-    <div class="sheet-h"><div class="k">STEP 2 OF 3 · SIGNATURE 1</div><h1>Choose a password</h1><p>It opens the wallet and is the first of your two signatures. At least 10 characters.</p></div>
+    <div class="sheet-h"><div class="k">STEP 2 OF 2 · PASSWORD</div><h1>Choose a password</h1><p>It opens the wallet and signs your payments. At least 10 characters.</p></div>
     <div class="sheet-b">
       <label class="field"><span class="field-label">Password</span><input class="input" id="p1" type="password" autocomplete="new-password"><div class="meter" id="m"><i></i><i></i><i></i><i></i></div></label>
       <label class="field"><span class="field-label">Repeat password</span><input class="input" id="p2" type="password" autocomplete="new-password"></label>
@@ -330,59 +334,11 @@ function renderPassword() {
     $('#next').disabled = !(a.length >= 10 && a === b);
   };
   $('#p1').oninput = upd; $('#p2').oninput = upd;
-  $('#next').onclick = () => renderFactor2($('#p1').value);
+  $('#next').onclick = async () => {
+    const b = $('#next'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Encrypting…';
+    await finishCreate($('#p1').value, { type: 'none' });
+  };
   $('#p1').focus();
-}
-
-function renderFactor2(password, forceCode = false, note = '') {
-  const pk = Vault.passkeySupported() && !forceCode;
-  obShell(`
-  <div class="sheet">
-    <div class="sheet-h"><div class="k">STEP 3 OF 3 · SIGNATURE 2</div><h1>${pk ? 'Add your passkey' : 'Choose a signing code'}</h1>
-      <p>${pk ? 'Your phone or laptop will confirm every transaction with Face ID, Touch ID, Windows Hello or your screen lock. Its secret never leaves the device.' : 'A second secret, different from your password. Kovan asks for it, with your password, each time you send.'}</p></div>
-    <div class="sheet-b">
-      ${note}
-      ${pk ? `
-        <button class="btn btn-ink btn-lg btn-block" id="mk">${I.lock} Create passkey</button>
-        <div class="err" id="err"></div>
-        <button class="back" id="alt" style="justify-content:center">Use a signing code instead</button>
-      ` : `
-        <label class="field"><span class="field-label">Signing code</span><input class="input" id="c1" type="password" autocomplete="off"><div class="hint">At least 8 characters, not your password.</div></label>
-        <label class="field"><span class="field-label">Repeat signing code</span><input class="input" id="c2" type="password" autocomplete="off"></label>
-        <div class="err" id="err"></div>
-        <button class="btn btn-ink btn-lg btn-block" id="mk" disabled>Create wallet</button>
-        ${Vault.passkeySupported() && forceCode ? `<button class="back" id="alt" style="justify-content:center">Use a passkey instead</button>` : ''}
-      `}
-    </div>
-  </div>`);
-  const alt = $('#alt'); if (alt) alt.onclick = () => renderFactor2(password, !forceCode);
-  if (pk) {
-    $('#mk').onclick = async () => {
-      const b = $('#mk'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Waiting for your device…';
-      try {
-        const reg = await Vault.passkeyRegister('Kovan ' + short(S.pending.address));
-        await finishCreate(password, { type: 'passkey', ...reg });
-      } catch (e) {
-        if (e.message === 'NO_PRF') return renderFactor2(password, true, alertBox('warn', 'Your device made a passkey but cannot produce the secret Kovan needs (PRF). Use a signing code instead.'));
-        b.disabled = false; b.innerHTML = `${I.lock} Create passkey`;
-        $('#err').textContent = e.name === 'NotAllowedError' ? 'The passkey was cancelled or timed out. Try again.' : (e.message || 'Passkey failed.');
-      }
-    };
-  } else {
-    const upd = () => {
-      const a = $('#c1').value, b = $('#c2').value;
-      let err = '';
-      if (a && a === password) err = 'The signing code must be different from your password.';
-      else if (b && a !== b) err = 'The two codes do not match.';
-      $('#err').textContent = err;
-      $('#mk').disabled = !(a.length >= 8 && a === b && a !== password);
-    };
-    $('#c1').oninput = upd; $('#c2').oninput = upd;
-    $('#mk').onclick = async () => {
-      const b = $('#mk'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Encrypting…';
-      await finishCreate(password, { type: 'code', code: $('#c1').value });
-    };
-  }
 }
 
 async function finishCreate(password, f2) {
@@ -395,7 +351,7 @@ async function finishCreate(password, f2) {
     <div class="sheet-b center" style="padding-top:30px">
       <div class="big-ok">${I.check}</div>
       <h1 style="margin:14px 0 0;font:400 40px/1 var(--display)">Wallet ready</h1>
-      <p style="margin:6px 0 0;color:var(--ink-2);font-size:14px">Locked twice: password and ${f2.type === 'passkey' ? 'passkey' : 'signing code'}.</p>
+      <p style="margin:6px 0 0;color:var(--ink-2);font-size:14px">Encrypted with your password. Every payment will ask for two signatures.</p>
       <div class="line-kv" style="text-align:left;margin-top:8px">
         <div><dt>Address</dt><dd class="mono">${short(address)}</dd></div>
         <div><dt>Network</dt><dd>Elysium · 99901</dd></div>
@@ -411,7 +367,7 @@ function renderUnlock() {
   if (!Vault.exists()) return renderWelcome();
   obShell(`
   <div class="sheet">
-    <div class="sheet-logo"><img src="/img/logo.svg?v=6" alt=""></div>
+    <div class="sheet-logo"><img src="/img/logo.svg?v=7" alt=""></div>
     <div class="sheet-h center"><h1>Welcome back</h1><p>Enter your password to open the wallet.</p></div>
     <div class="sheet-b">
       <input class="input" id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
@@ -447,7 +403,7 @@ function renderShell() {
   root().innerHTML = `
   <div class="shell">
     <aside class="side">
-      <a class="brand" href="/"><img src="/img/logo.svg?v=6" alt="" width="20" height="20">Kovan</a>
+      <a class="brand" href="/"><img src="/img/logo.svg?v=7" alt="" width="20" height="20">Kovan</a>
       <ul class="side-nav">${tabs.map(([k, l, ic]) => `<li><button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${ic}<span>${l}</span></button></li>`).join('')}</ul>
       <div class="side-foot"><div class="netcard">
         <div class="r"><span>Network</span><b data-live="net">Elysium</b></div>
@@ -468,7 +424,7 @@ function renderShell() {
         <div><dt>Our servers</dt><dd>Nothing</dd></div>
         <div><dt>This browser</dt><dd>Encrypted vault</dd></div>
         <div><dt>Signature 1</dt><dd>Password</dd></div>
-        <div><dt>Signature 2</dt><dd>${v.f2.type === 'passkey' ? 'Passkey' : 'Signing code'}</dd></div>
+        <div><dt>Signature 2</dt><dd>${v.f2.type === 'passkey' ? 'Passkey' : v.f2.type === 'code' ? 'Signing code' : 'Recipient check'}</dd></div>
       </dl>
       <h3 style="border-top:0">Network</h3>
       <dl class="kv">
@@ -530,7 +486,7 @@ function viewWallet() {
     </div>
     <div class="box">
       <div class="box-h"><span>Assets</span><span>Elysium</span></div>
-      <div class="row"><img class="tok hype" src="/img/hype.svg?v=6" alt="HYPE"><span class="grow"><span class="t">HYPE</span><br><span class="s">Native gas token · <span data-live="px">—</span> <span data-live="chg"></span></span></span><span class="r"><span class="t tnum" data-live="bal">—</span><br><span class="s tnum" data-live="usd"></span></span></div>
+      <div class="row"><img class="tok hype" src="/img/hype.svg?v=7" alt="HYPE"><span class="grow"><span class="t">HYPE</span><br><span class="s">Native gas token · <span data-live="px">—</span> <span data-live="chg"></span></span></span><span class="r"><span class="t tnum" data-live="bal">—</span><br><span class="s tnum" data-live="usd"></span></span></div>
     </div>
     <div class="box">
       <div class="box-h"><span>Recent</span><a href="#" data-to="activity">See all</a></div>
@@ -660,57 +616,74 @@ async function buildReview() {
   </div>`;
   $('#bk').onclick = () => viewSend();
   if (twin) $('#ack').onchange = (e) => { $('#sign').disabled = !e.target.checked; };
-  $('#sign').onclick = () => signModal({ title: `Send ${fmtHype(value, 8)} HYPE`, action: (payload) => sendTx(payload, to, value) });
+  $('#sign').onclick = () => signModal({ title: `Send ${fmtHype(value, 8)} HYPE`, check: to, action: (payload) => sendTx(payload, to, value) });
 }
 
 // ---------------- signing modal (2 signatures)
 function closeModal() { $('#modal-root').innerHTML = ''; }
-function signModal({ title, action, actionLabel = 'Sign' }) {
+function signModal({ title, action, check = null }) {
   const v = Vault.load();
+  const legacy = v.f2.type === 'passkey' || v.f2.type === 'code';
   const isPk = v.f2.type === 'passkey';
+  // Second signature: legacy factor, or — for payments — the recipient check. Other actions need the password only.
+  const two = legacy || !!check;
+  const s2label = isPk ? 'Passkey' : v.f2.type === 'code' ? 'Signing code' : 'Recipient';
+  const expect = check ? check.slice(-4).toLowerCase() : '';
+  const s2html = isPk ? `<p style="margin:0;font-size:14px;color:var(--ink-2)">Confirm with your device: Face ID, Touch ID, Windows Hello or screen lock.</p>`
+    : v.f2.type === 'code' ? `<input class="input" id="mcode" type="password" autocomplete="off" placeholder="Signing code">`
+    : check ? `<p style="margin:0 0 10px;font-size:14px;color:var(--ink-2)">Check the address with the person you are paying, then type its <b>last 4 characters</b>.</p>
+       <div class="addr-big" style="margin-bottom:12px">${hl(check)}</div>
+       <input class="input mono" id="mcode" autocomplete="off" spellcheck="false" maxlength="4" placeholder="Last 4 characters" style="letter-spacing:.3em;text-transform:lowercase">` : '';
   $('#modal-root').innerHTML = `
   <div class="modal" id="mdl"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">
-    <div class="sheet-h"><div class="k">DOUBLE SIGNATURE</div><h1 id="mt" style="font-size:22px">${esc(title)}</h1></div>
+    <div class="sheet-h"><div class="k">${two ? 'DOUBLE SIGNATURE' : 'PASSWORD'}</div><h1 id="mt" style="font-size:30px">${esc(title)}</h1></div>
     <div class="sheet-b" id="mb">
-      <div class="sig-steps"><div class="sig-step cur" id="s1"><span class="n">1</span>Password</div><div class="sig-step" id="s2"><span class="n">2</span>${isPk ? 'Passkey' : 'Signing code'}</div></div>
+      ${two ? `<div class="sig-steps"><div class="sig-step cur" id="s1"><span class="n">1</span>Password</div><div class="sig-step" id="s2"><span class="n">2</span>${s2label}</div></div>` : ''}
       <div id="st1"><input class="input" id="mpw" type="password" autocomplete="current-password" placeholder="Password"></div>
-      <div id="st2" class="hidden">${isPk ? `<p style="margin:0;font-size:14px;color:var(--ink-2)">Confirm with your device: Face ID, Touch ID, Windows Hello or screen lock.</p>` : `<input class="input" id="mcode" type="password" autocomplete="off" placeholder="Signing code">`}</div>
+      <div id="st2" class="hidden">${s2html}</div>
       <div class="err" id="merr"></div>
-      <div style="display:flex;gap:8px"><button class="btn btn-line btn-lg" id="mcancel">Cancel</button><button class="btn btn-ink btn-lg" style="flex:1" id="mok">Sign 1 of 2</button></div>
+      <div style="display:flex;gap:8px"><button class="btn btn-line btn-lg" id="mcancel">Cancel</button><button class="btn btn-ink btn-lg" style="flex:1" id="mok">${two ? 'Sign 1 of 2' : 'Unlock'}</button></div>
     </div></div></div>`;
   let pw = null, busy = false;
   const err = (m) => { $('#merr').textContent = m; };
+  const label2 = isPk ? 'Sign 2 of 2 with passkey' : 'Sign 2 of 2';
   $('#mcancel').onclick = () => { if (!busy) closeModal(); };
   $('#mdl').onclick = (e) => { if (e.target.id === 'mdl' && !busy) closeModal(); };
+  async function finish(f2input) {
+    busy = true; $('#mok').disabled = true; $('#mcancel').disabled = true;
+    $('#mok').innerHTML = '<span class="spin"></span> ' + (isPk ? 'Waiting for your device…' : 'Signing…');
+    let res;
+    try { res = await Vault.unlockInner(pw, f2input); }
+    catch (e) {
+      busy = false; $('#mok').disabled = false; $('#mcancel').disabled = false;
+      $('#mok').textContent = two ? label2 : 'Unlock';
+      if (e.message === 'WRONG_SECOND') { registerFail(); return err(isPk ? 'This passkey does not match the wallet.' : 'Wrong signing code.'); }
+      if (e.message === 'PASSKEY_CANCELLED') return err('Passkey cancelled. Try again.');
+      return err(e.message === 'WRONG_PASSWORD' ? 'Wrong password.' : (e.message || 'Signature failed.'));
+    }
+    clearFails(); pw = null;
+    if (two) $('#s2').classList.replace('cur', 'done');
+    try { await action(res.payload); }
+    finally { res.payload = null; res = null; }
+  }
   const step1 = async () => {
     const w = failWait(); if (w) return err(`Too many attempts. Try again in ${Math.ceil(w / 1000)} s.`);
     busy = true; $('#mok').disabled = true; $('#mok').innerHTML = '<span class="spin"></span>';
-    try {
-      await Vault.unlockOuter($('#mpw').value);
-      pw = $('#mpw').value; clearFails(); err('');
-      $('#s1').classList.replace('cur', 'done'); $('#s2').classList.add('cur');
-      $('#st1').classList.add('hidden'); $('#st2').classList.remove('hidden');
-      $('#mok').textContent = isPk ? 'Sign 2 of 2 with passkey' : 'Sign 2 of 2';
-      if (!isPk) $('#mcode').focus();
-    } catch { registerFail(); err('Wrong password.'); $('#mok').textContent = 'Sign 1 of 2'; }
+    try { await Vault.unlockOuter($('#mpw').value); pw = $('#mpw').value; clearFails(); err(''); }
+    catch { registerFail(); err('Wrong password.'); $('#mok').textContent = two ? 'Sign 1 of 2' : 'Unlock'; busy = false; $('#mok').disabled = false; return; }
     busy = false; $('#mok').disabled = false;
+    if (!two) return finish(null);
+    $('#s1').classList.replace('cur', 'done'); $('#s2').classList.add('cur');
+    $('#st1').classList.add('hidden'); $('#st2').classList.remove('hidden');
+    $('#mok').textContent = label2;
+    const mc = $('#mcode'); if (mc) mc.focus();
   };
   const step2 = async () => {
     const w = failWait(); if (w) return err(`Too many attempts. Try again in ${Math.ceil(w / 1000)} s.`);
-    busy = true; $('#mok').disabled = true; $('#mcancel').disabled = true; $('#mok').innerHTML = '<span class="spin"></span> ' + (isPk ? 'Waiting for your device…' : 'Checking…');
-    let res;
-    try { res = await Vault.unlockInner(pw, isPk ? null : $('#mcode').value); }
-    catch (e) {
-      busy = false; $('#mok').disabled = false; $('#mcancel').disabled = false;
-      $('#mok').textContent = isPk ? 'Sign 2 of 2 with passkey' : 'Sign 2 of 2';
-      if (e.message === 'WRONG_SECOND') { registerFail(); return err(isPk ? 'This passkey does not match the wallet.' : 'Wrong signing code.'); }
-      if (e.message === 'PASSKEY_CANCELLED') return err('Passkey cancelled. Try again.');
-      return err(e.message || 'Signature failed.');
-    }
-    clearFails(); pw = null;
-    $('#s2').classList.replace('cur', 'done');
-    try { await action(res.payload); }
-    finally { res.payload = null; res = null; }
+    if (legacy) return finish(isPk ? null : $('#mcode').value);
+    const typed = ($('#mcode').value || '').trim().toLowerCase();
+    if (typed !== expect) { $('#mcode').select(); return err('These are not the last 4 characters of the address. Check it again.'); }
+    err(''); return finish(null);
   };
   $('#mok').onclick = () => (pw == null ? step1() : step2());
   $('#mpw').onkeydown = (e) => { if (e.key === 'Enter') step1(); };
@@ -777,7 +750,7 @@ function viewReceive() {
   const qr = qrcode(0, 'H'); qr.addData(S.address); qr.make();
   $('#view').innerHTML = `
   <div class="stack fadein">
-    <div class="qr"><div>${qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true })}</div><div class="qlogo"><img src="/img/logo.svg?v=6" alt=""></div></div>
+    <div class="qr"><div>${qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true })}</div><div class="qlogo"><img src="/img/logo.svg?v=7" alt=""></div></div>
     <div class="addr-big center">${hl(S.address)}</div>
     <button class="btn btn-ink btn-lg btn-block" id="cp">${I.copy.replace('<svg', '<svg width="15" height="15"')} Copy address</button>
     ${alertBox('info', 'Send only <b>HYPE on Elysium</b> (chain 99901) to this address. Funds sent from another network may not arrive here.')}
@@ -808,9 +781,9 @@ function viewSecurity() {
   $('#view').innerHTML = `
   <div class="stack fadein">
     <div class="box" style="margin-top:0">
-      <div class="box-h"><span>Signatures</span><span>2 of 2 on every transaction</span></div>
+      <div class="box-h"><span>Signatures</span><span>2 of 2 on every payment</span></div>
       <div class="row"><span class="tok tx">1</span><span class="grow"><span class="t">Password</span><br><span class="s">PBKDF2-SHA256 · 600,000 rounds</span></span><span class="s ok-t">Active</span></div>
-      <div class="row"><span class="tok tx">2</span><span class="grow"><span class="t">${v.f2.type === 'passkey' ? 'Passkey' : 'Signing code'}</span><br><span class="s">${v.f2.type === 'passkey' ? 'WebAuthn PRF · bound to kovanwallet.com' : 'PBKDF2-SHA256 · 600,000 rounds'}</span></span><span class="s ok-t">Active</span></div>
+      <div class="row"><span class="tok tx">2</span><span class="grow"><span class="t">${v.f2.type === 'passkey' ? 'Passkey' : v.f2.type === 'code' ? 'Signing code' : 'Recipient check'}</span><br><span class="s">${v.f2.type === 'passkey' ? 'WebAuthn PRF · bound to kovanwallet.com' : v.f2.type === 'code' ? 'PBKDF2-SHA256 · 600,000 rounds' : 'You confirm the last 4 characters of the address on each payment'}</span></span><span class="s ok-t">Active</span></div>
     </div>
     <div class="box">
       <div class="box-h"><span>Session</span></div>
@@ -840,7 +813,7 @@ function viewSecurity() {
 function showSecret(kind, secret) {
   const mb = $('#mb');
   const body = kind === 'phrase'
-    ? `<div class="words blur" id="sw">${secret.split(' ').map((x, i) => `<div class="word"><i>${i + 1}</i><span>${esc(x)}</span></div>`).join('')}<div class="words-cover" id="cov"><button id="rev">${I.eye} Reveal</button></div></div>`
+    ? `<div class="words-head"><span>Recovery phrase</span><button class="copy-chip" id="cps" type="button">${I.copy.replace('<svg', '<svg width="13" height="13"')}<span>Copy</span></button></div><div class="words blur" id="sw">${secret.split(' ').map((x, i) => `<div class="word"><i>${i + 1}</i><span>${esc(x)}</span></div>`).join('')}<div class="words-cover" id="cov"><button id="rev">${I.eye} Reveal</button></div></div>`
     : `<div class="words blur" id="sw" style="display:block"><div class="word" style="height:auto;padding:10px;word-break:break-all"><span class="mono" style="font-size:12px">${esc(secret)}</span></div><div class="words-cover" id="cov"><button id="rev">${I.eye} Reveal</button></div></div>`;
   mb.innerHTML = `
     ${alertBox('bad', `<b>Never share this with anyone.</b> Kovan, Elysium and support teams will never ask for it. Whoever sees it can take everything.`)}
@@ -850,9 +823,9 @@ function showSecret(kind, secret) {
     <button class="btn btn-ink btn-lg btn-block" id="mdone">Done</button>`;
   $('#rev').onclick = () => { $('#sw').classList.remove('blur'); $('#cov').remove(); };
   const cpk = $('#cpk'); if (cpk) cpk.onclick = () => copySecure(secret, 'Private key copied');
+  const cps = $('#cps'); if (cps) cps.onclick = () => { copySecure(secret, 'Recovery phrase copied'); $('#cps span').textContent = 'Copied'; };
   let n = 60; const t = setInterval(() => { n--; const e = $('#tm'); if (!e || n <= 0) { clearInterval(t); closeModal(); return; } e.textContent = `Hidden automatically in ${n} s`; }, 1000);
   $('#mdone').onclick = () => { clearInterval(t); closeModal(); };
-  secret = null;
 }
 
 function removeWallet() {

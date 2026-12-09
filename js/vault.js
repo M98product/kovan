@@ -95,7 +95,8 @@ const Vault = (() => {
     const salt1 = rand(16), saltO = rand(16), saltI = rand(16);
     const k1 = await pbkdf2(password, salt1);
     let k2, f2meta;
-    if (f2.type === 'passkey') { k2 = f2.secret; f2meta = { type: 'passkey', credId: f2.credId, prfSalt: f2.prfSalt }; }
+    if (f2.type === 'none') { k2 = new Uint8Array(32); f2meta = { type: 'none' }; }
+    else if (f2.type === 'passkey') { k2 = f2.secret; f2meta = { type: 'passkey', credId: f2.credId, prfSalt: f2.prfSalt }; }
     else { const salt2 = rand(16); k2 = await pbkdf2(f2.code, salt2); f2meta = { type: 'code', salt2: b64(salt2) }; }
     const innerKey = await hkdfAes(concat(k1, k2), saltI, 'kovan/inner/v1');
     const inner = await seal(innerKey, payload, 'kovan/inner/' + address.toLowerCase());
@@ -130,7 +131,8 @@ const Vault = (() => {
     } catch { wipe(k1); throw new Error('WRONG_PASSWORD'); }
     let k2;
     try {
-      if (v.f2.type === 'passkey') k2 = await passkeySecret(v.f2.credId, v.f2.prfSalt);
+      if (v.f2.type === 'none') k2 = new Uint8Array(32);
+      else if (v.f2.type === 'passkey') k2 = await passkeySecret(v.f2.credId, v.f2.prfSalt);
       else k2 = await pbkdf2(f2input || '', unb64(v.f2.salt2));
     } catch (e) { wipe(k1); throw e.message === 'NO_PRF' ? e : new Error('PASSKEY_CANCELLED'); }
     try {
