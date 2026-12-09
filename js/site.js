@@ -7,6 +7,7 @@
 
   let lock = null;
   try { lock = window.Lock3D && Lock3D.mount($('#lock')); } catch (e) { console.warn('3D disabled', e); }
+  if (lock) lock.onHover((on) => { $('.stage').classList.toggle('lock-hover', on); });
 
   const poses = [
     { ry: -0.6, rx: -0.16, k1: 0, k2: 0, lift: 0 },

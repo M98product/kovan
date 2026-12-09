@@ -1,10 +1,11 @@
 /* Kovan — shared design tokens */
-@font-face{font-family:Manrope;src:url(/fonts/manrope-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Manrope;src:url(/fonts/manrope-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:Manrope;src:url(/fonts/manrope-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:Manrope;src:url(/fonts/manrope-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"JetBrains Mono";src:url(/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"JetBrains Mono";src:url(/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Sora;src:url(/fonts/sora-latin-300-normal.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:Sora;src:url(/fonts/sora-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Sora;src:url(/fonts/sora-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Sora;src:url(/fonts/sora-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Sora;src:url(/fonts/sora-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
 
 :root{
   color-scheme:dark;
@@ -13,14 +14,14 @@
   --line:rgba(238,241,247,.08);--line-strong:rgba(238,241,247,.15);--line-field:rgba(238,241,247,.3);
   --accent:#8fa8ff;--accent-2:#cdd8ff;--accent-soft:rgba(143,168,255,.12);--glow:rgba(143,168,255,.35);
   --ok:#5fe0a3;--bad:#ff7d8c;--warn:#f5c46e;
-  --sans:Manrope,"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:Sora,"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --display:clamp(2.7rem,6vw,5.4rem);--title:clamp(2rem,3.8vw,3.3rem);
   --snap:cubic-bezier(.16,1,.3,1);
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--ground)}
-body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-weight:300;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 a{color:inherit;text-decoration:none}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
@@ -32,21 +33,32 @@ img,svg{display:block}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 /* brand */
-.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.18em;text-transform:uppercase}
-.brand img{width:26px;height:26px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:19px;letter-spacing:-.04em;text-transform:lowercase}
+.brand img{width:28px;height:28px}
 
 /* buttons */
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:600;letter-spacing:-.005em;white-space:nowrap;transition:transform .2s var(--snap),box-shadow .25s,background .2s,border-color .2s,color .2s,opacity .2s}
-.btn svg{width:16px;height:16px}
-.btn-sm{height:34px;padding:0 14px;font-size:13px}
-.btn-lg{height:50px;padding:0 24px;font-size:15px}
-.btn-ink,.btn-primary{background:linear-gradient(180deg,#f2f5ff,#b8c7ff);color:#080b14;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 10px 30px -10px var(--glow)}
-.btn-ink:hover,.btn-primary:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 16px 40px -10px rgba(143,168,255,.6)}
-.btn-ink:active,.btn-primary:active{transform:translateY(0) scale(.985)}
-.btn-line,.btn-ghost{border:1px solid var(--line-strong);color:var(--ink);background:rgba(238,241,247,.02)}
-.btn-line:hover,.btn-ghost:hover{border-color:rgba(238,241,247,.32);background:rgba(238,241,247,.05)}
+.btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:44px;padding:0 18px;border-radius:10px;font-size:13.5px;font-weight:500;letter-spacing:.005em;white-space:nowrap;transition:transform .25s var(--snap),background .25s,border-color .25s,color .25s,box-shadow .3s,opacity .2s}
+.btn svg{width:15px;height:15px}
+.btn .arr{display:grid;place-items:center;width:26px;height:26px;margin-right:-9px;border-radius:7px;background:#070a12;color:#fff;transition:transform .35s var(--snap),background .25s}
+.btn .arr svg{width:13px;height:13px;transition:transform .35s var(--snap)}
+.btn:hover .arr svg{transform:translateX(2px)}
+.btn-sm{height:36px;padding:0 14px;font-size:13px;border-radius:9px}
+.btn-sm .arr{width:22px;height:22px;margin-right:-7px;border-radius:6px}
+.btn-lg{height:52px;padding:0 22px;font-size:14.5px;border-radius:12px}
+.btn-lg .arr{width:32px;height:32px;margin-right:-11px;border-radius:9px}
+.btn-ink,.btn-primary{background:#eef1f7;color:#070a12;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 12px 32px -14px rgba(143,168,255,.7)}
+.btn-ink::after,.btn-primary::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(143,168,255,.45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--snap)}
+.btn-ink:hover,.btn-primary:hover{background:#fff;transform:translateY(-2px);box-shadow:0 1px 0 #fff inset,0 18px 40px -14px rgba(143,168,255,.9)}
+.btn-ink:hover::after,.btn-primary:hover::after{transform:translateX(120%)}
+.btn-ink:active,.btn-primary:active{transform:translateY(0) scale(.98)}
+.btn-line,.btn-ghost{color:var(--ink);background:rgba(238,241,247,.03);box-shadow:0 0 0 1px var(--line-strong) inset}
+.btn-line::before,.btn-ghost::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--ang,0deg),transparent 0 70%,var(--accent) 85%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s}
+.btn-line:hover,.btn-ghost:hover{background:rgba(143,168,255,.07);transform:translateY(-2px)}
+.btn-line:hover::before,.btn-ghost:hover::before{opacity:1;animation:spinb 2.2s linear infinite}
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes spinb{to{--ang:360deg}}
 .btn-accent{background:var(--accent);color:#080b14}
-.btn-danger{border:1px solid rgba(255,125,140,.4);color:var(--bad)}
+.btn-danger{color:var(--bad);box-shadow:0 0 0 1px rgba(255,125,140,.4) inset}
 .btn-danger:hover{background:rgba(255,125,140,.08)}
 .btn[disabled]{opacity:.4;pointer-events:none}
 .btn-block{width:100%}
@@ -54,7 +66,7 @@ img,svg{display:block}
 /* inputs */
 .field{display:block}
 .field-label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
-.input{width:100%;height:46px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface-1);padding:0 14px;font-size:15px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+.input{width:100%;height:48px;border:1px solid var(--line-strong);border-radius:10px;font-weight:400;background:var(--surface-1);padding:0 14px;font-size:15px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
 .input::placeholder{color:var(--ink-4)}
 .input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);background:var(--surface-2)}
 textarea.input{height:auto;min-height:100px;padding:12px 14px;resize:vertical;line-height:1.55}

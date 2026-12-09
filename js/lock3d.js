@@ -4,7 +4,7 @@ window.Lock3D = (() => {
   const VS = `
   attribute vec3 aP; attribute vec3 aN; attribute float aG; attribute float aR;
   uniform mat3 uRot; uniform float uT, uLift, uK1, uK2, uScatter, uAspect, uDpr, uScale;
-  uniform vec2 uOff;
+  uniform vec2 uOff; uniform vec2 uMouse; uniform float uHover;
   varying vec3 vC; varying float vA;
   void main(){
     vec3 p = aP; vec3 n = aN;
@@ -20,6 +20,12 @@ window.Lock3D = (() => {
     float z = 5.4 - rp.z;
     float f = 2.05 * uScale;
     gl_Position = vec4(rp.x*f/z/uAspect + uOff.x, rp.y*f/z + uOff.y, 0.0, 1.0);
+    // hover: particles flee the cursor and glow
+    vec2 dm = gl_Position.xy - uMouse; dm.x *= uAspect;
+    float rm = length(dm);
+    float infl = uHover * smoothstep(0.3, 0.0, rm);
+    vec2 push = (dm / max(rm, 1e-3)) * infl * (0.07 + aR*0.06);
+    gl_Position.xy += vec2(push.x / uAspect, push.y);
     vec3 L = normalize(vec3(-0.45, 0.6, 0.85));
     float lit = max(dot(rn, L), 0.0);
     float rim = pow(1.0 - abs(rn.z), 2.0);
@@ -34,7 +40,10 @@ window.Lock3D = (() => {
     }
     if (aG > 0.5 && aG < 1.5) { base = mix(base, vec3(0.42,1.0,0.72), smoothstep(0.0,0.45,uLift)*0.55); }
     if (aG > 3.5) { a = 0.18 + 0.25*aR; base = vec3(0.55,0.64,1.0); size = 1.0 + aR; }
-    float sparkle = step(0.985, fract(aR*91.0 + uT*0.35));
+    // hover glow near cursor + gentle pulse on keyholes
+    base = mix(base, vec3(0.86,0.92,1.0), infl*0.7); a += infl*0.9; size += infl*1.4;
+    if (aG > 1.5 && aG < 3.5) { float pul = uHover*(0.35+0.35*sin(uT*5.0 + aG*1.6)); base = mix(base, vec3(0.55,0.75,1.0), pul); a += pul*0.6; }
+    float sparkle = step(0.985 - uHover*0.02, fract(aR*91.0 + uT*0.35));
     a += sparkle*0.6;
     vC = base; vA = a * (1.0 - smoothstep(0.6, 1.6, uScatter)*0.7);
     gl_PointSize = size * uDpr * (5.4 / z) * (1.0 + sparkle*0.8);
@@ -133,14 +142,25 @@ window.Lock3D = (() => {
     const geo = build();
     const attr = (name, data, size) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); const l = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); };
     attr('aP', geo.P, 3); attr('aN', geo.N, 3); attr('aG', geo.G, 1); attr('aR', geo.R, 1);
-    const U = {}; ['uRot', 'uT', 'uLift', 'uK1', 'uK2', 'uScatter', 'uAspect', 'uDpr', 'uScale', 'uOff'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+    const U = {}; ['uRot', 'uT', 'uLift', 'uK1', 'uK2', 'uScatter', 'uAspect', 'uDpr', 'uScale', 'uOff', 'uMouse', 'uHover'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST);
 
     // target state (set from outside) and eased current state
     const target = { k1: 0, k2: 0, lift: 0, scatter: 0, rx: -0.1, ry: 0, offX: 0, offY: 0, scale: 1 };
     const cur = { ...target, scatter: 2.2 };
-    const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
-    addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+    const mouse = { x: 0, y: 0, sx: 0, sy: 0, inside: false };
+    let hover = 0, hovered = false, burst = 0, onHover = null;
+    addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; mouse.inside = true; }, { passive: true });
+    document.addEventListener('pointerleave', () => { mouse.inside = false; });
+    addEventListener('pointerdown', () => { if (hovered) burst = 0.55; });
+    const isOver = () => {
+      if (!mouse.inside || cur.scatter > 0.5) return false;
+      const r = canvas.getBoundingClientRect();
+      const nx = ((mouse.x + 1) / 2 * innerWidth - r.left) / r.width * 2 - 1;
+      const ny = -(((mouse.y + 1) / 2 * innerHeight - r.top) / r.height * 2 - 1);
+      const dx = (nx - cur.offX) * (w / h), dy = ny - cur.offY;
+      return Math.abs(dx) < 0.62 * cur.scale && dy > -0.62 * cur.scale && dy < 0.72 * cur.scale;
+    };
 
     let dpr = 1, w = 0, h = 0;
     const resize = () => {
@@ -162,18 +182,26 @@ window.Lock3D = (() => {
       const k = reduce ? 1 : 0.06;
       for (const key in target) cur[key] += (target[key] - cur[key]) * (key === 'scatter' ? 0.04 : k);
       mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
-      const ry = cur.ry + (reduce ? 0 : Math.sin(t * 0.35) * 0.28) + mouse.sx * 0.35;
-      const rx = cur.rx + mouse.sy * 0.18;
+      const over = isOver();
+      if (over !== hovered) { hovered = over; if (onHover) onHover(over); }
+      hover += ((over ? 1 : 0) - hover) * 0.08;
+      burst *= 0.93;
+      const follow = 0.35 + hover * 0.45;
+      const ry = cur.ry + (reduce ? 0 : Math.sin(t * 0.35) * 0.28 * (1 - hover * 0.6)) + mouse.sx * follow;
+      const rx = cur.rx + mouse.sy * (0.18 + hover * 0.22);
+      const r = canvas.getBoundingClientRect();
+      const mnx = ((mouse.x + 1) / 2 * innerWidth - r.left) / r.width * 2 - 1;
+      const mny = -(((mouse.y + 1) / 2 * innerHeight - r.top) / r.height * 2 - 1);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniformMatrix3fv(U.uRot, false, rotMat(rx, ry));
-      gl.uniform1f(U.uT, t); gl.uniform1f(U.uLift, cur.lift); gl.uniform1f(U.uK1, cur.k1); gl.uniform1f(U.uK2, cur.k2);
-      gl.uniform1f(U.uScatter, cur.scatter); gl.uniform1f(U.uAspect, w / h); gl.uniform1f(U.uDpr, dpr);
-      gl.uniform1f(U.uScale, cur.scale); gl.uniform2f(U.uOff, cur.offX, cur.offY);
+      gl.uniform1f(U.uT, t); gl.uniform1f(U.uLift, cur.lift + hover * 0.09 * (1 - Math.min(1, cur.lift * 3))); gl.uniform1f(U.uK1, cur.k1); gl.uniform1f(U.uK2, cur.k2);
+      gl.uniform1f(U.uScatter, cur.scatter + burst); gl.uniform2f(U.uMouse, mnx, mny); gl.uniform1f(U.uHover, hover); gl.uniform1f(U.uAspect, w / h); gl.uniform1f(U.uDpr, dpr);
+      gl.uniform1f(U.uScale, cur.scale * (1 + hover * 0.035)); gl.uniform2f(U.uOff, cur.offX, cur.offY);
       gl.drawArrays(gl.POINTS, 0, geo.count);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-    return { set(o) { Object.assign(target, o); } };
+    return { set(o) { Object.assign(target, o); }, onHover(fn) { onHover = fn; } };
   }
   return { mount };
 })();

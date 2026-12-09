@@ -35,6 +35,6 @@ Each send asks for both. The decrypted key lives in memory only while signing.
 index.html  app.html  vercel.json  manifest.webmanifest
 css/  kovan.css (shared) · site.css (landing) · app.css (wallet)
 js/   lock3d.js (3D particle padlock, WebGL) · site.js (scroll story) · vault.js (crypto) · app.js (wallet) · vendor/ethers.umd.min.js (v6.17) · vendor/qrcode.js
-img/  logo.svg · mark.svg (one-colour) · icon.svg · PNG icons
-fonts/ Manrope · JetBrains Mono (OFL)
+img/  logo.svg (K mark) · mark.svg (one-colour) · icon.svg · hype.svg · PNG icons
+fonts/ Sora · IBM Plex Mono (OFL)
 ```
