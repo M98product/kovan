@@ -98,9 +98,10 @@ body.site{background:var(--ground)}
 .forge{text-align:center}
 .forge .lat .en{justify-content:center}
 .forge .lead{margin-left:auto;margin-right:auto}
-.forge-art{position:relative;height:min(60vh,540px);margin:10px auto 0;max-width:900px}
+.forge-art{position:relative;height:min(60vh,540px);margin:48px auto 0;max-width:900px}
 .forge-art canvas{position:absolute;inset:0;width:100%;height:100%}
-.ctl{display:flex;flex-direction:column;align-items:center;gap:16px}
+.forge-art,.art-box{isolation:isolate}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:72px}
 .ctl output{font-size:18px;min-height:27px;color:var(--ink)}
 .ctl output b{font-weight:500}
 .ctl .note{font-size:13.5px;color:var(--ink-3);margin:0}
@@ -210,12 +211,26 @@ main{counter-reset:sec}
 @keyframes tick{to{transform:translateX(-50%)}}
 
 /* ---------- plate frame on art ---------- */
-.art-box::before,.forge-art::before{content:"";position:absolute;inset:-14px;border:1px solid var(--line);pointer-events:none;
+.art-box::before,.forge-art::before{content:"";position:absolute;inset:-14px;z-index:-1;border:1px solid var(--line);pointer-events:none;
   clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px),0 18px)}
 .art-box::after{content:"FIG. I — THE VAULT";position:absolute;left:0;bottom:-38px;font:500 11px var(--mono);letter-spacing:.12em;color:var(--ink-3)}
-.forge-art::after{content:"FIG. II — TWO KEYS, ONE LOCK";position:absolute;left:50%;transform:translateX(-50%);bottom:-6px;font:500 11px var(--mono);letter-spacing:.12em;color:var(--ink-3);white-space:nowrap}
+.forge-art::after{content:"FIG. II — TWO KEYS, ONE LOCK";position:absolute;left:50%;transform:translateX(-50%);bottom:-40px;font:500 11px var(--mono);letter-spacing:.12em;color:var(--ink-3);white-space:nowrap}
 
 /* ---------- giant wordmark ---------- */
 .giant{margin-top:90px;font:400 clamp(120px,27vw,420px)/.78 var(--display);letter-spacing:-.03em;text-align:center;color:transparent;-webkit-text-stroke:1px rgba(52,183,221,.45);
   background:repeating-linear-gradient(0deg,rgba(159,223,242,.55) 0 1.4px,transparent 1.4px 6px);-webkit-background-clip:text;background-clip:text;user-select:none;
   -webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+
+/* ---------- contract address pill ---------- */
+.ca{--c:7px;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 13px;color:var(--ink);font:500 13px/1 var(--mono);letter-spacing:.02em;transition:transform .12s}
+.ca::before,.ca::after{content:"";position:absolute;z-index:-1;pointer-events:none;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.ca::before{inset:0;background:rgba(159,223,242,.55);transition:background .2s}
+.ca::after{inset:1px;background:#0c2a32;box-shadow:inset 0 0 0 3px #0c2a32,inset 0 0 0 4px rgba(159,223,242,.16)}
+.ca:hover{transform:translateY(-1px)}.ca:hover::before{background:var(--accent-2)}
+.ca .ca-k{color:var(--accent)}
+.ca svg{width:14px;height:14px;color:var(--accent-2)}
+.ca.done::before{background:var(--ok)}.ca.done .ca-v,.ca.done svg{color:var(--ok)}
+.ca.soon .ca-v{color:var(--ink-3)}
+.ca.flash{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (max-width:560px){.top .cta .ca{min-height:34px;padding:0 10px;font-size:12px}}
