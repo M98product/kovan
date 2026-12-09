@@ -6,23 +6,25 @@
 <title>Kovan: the Elysium wallet with two signatures</title>
 <meta name="description" content="Kovan is a self-custody wallet for Elysium. Every payment is signed twice: your password, then your check of the address. Your keys never leave your device.">
 <meta name="theme-color" content="#05161a">
-<link rel="icon" href="/img/icon-32.png?v=8" type="image/png" sizes="32x32">
-<link rel="icon" href="/img/icon.svg?v=8" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/img/icon-192.png?v=8">
+<link rel="icon" href="/img/icon-32.png?v=9" type="image/png" sizes="32x32">
+<link rel="icon" href="/img/icon.svg?v=9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-192.png?v=9">
 <link rel="canonical" href="https://kovanwallet.com/">
 <meta property="og:site_name" content="Kovan"><meta property="og:type" content="website"><meta property="og:url" content="https://kovanwallet.com/">
 <meta property="og:title" content="Kovan: the Elysium wallet with two signatures">
 <meta property="og:description" content="Every payment signed twice. Self-custody on Elysium.">
 <meta property="og:image" content="https://kovanwallet.com/img/icon-512.png">
 <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/kovan.css?v=8">
-<link rel="stylesheet" href="/css/site.css?v=8">
-<script src="/js/config.js?v=8" defer></script>
-<script src="/js/engrave.js?v=8" defer></script>
-<script src="/js/site.js?v=8" defer></script>
-<script src="/js/motion.js?v=8" defer></script>
+<link rel="stylesheet" href="/css/kovan.css?v=9">
+<link rel="stylesheet" href="/css/site.css?v=9">
+<script src="/js/config.js?v=9" defer></script>
+<script src="/js/engrave.js?v=9" defer></script>
+<script src="/js/site.js?v=9" defer></script>
+<script src="/js/motion.js?v=9" defer></script>
 </head>
 <body class="site">
+<div id="load" aria-hidden="true"><div class="ld-sheet"><canvas></canvas></div><div class="ld-mark"><svg class="ld-ghost" viewBox="0 0 64 64" fill="none" stroke="#9fdff2" stroke-opacity=".45" stroke-width=".8"><path d="M14 8h9a3 3 0 0 1 3 3v15.5L44.8 8.9A3 3 0 0 1 47 8h7.2c2.7 0 4 3.2 2.1 5.1L35.6 33.6 22.4 46.8V53a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z"/><path d="M39.4 37.4 56.3 51c2 1.9.7 5-2 5h-7.6a3 3 0 0 1-2.1-.9L33.2 43.6z"/></svg><svg class="ld-fill" viewBox="0 0 64 64" fill="#e8eef0"><path d="M14 8h9a3 3 0 0 1 3 3v15.5L44.8 8.9A3 3 0 0 1 47 8h7.2c2.7 0 4 3.2 2.1 5.1L35.6 33.6 22.4 46.8V53a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z"/><path d="M39.4 37.4 56.3 51c2 1.9.7 5-2 5h-7.6a3 3 0 0 1-2.1-.9L33.2 43.6z" fill="#34b7dd"/></svg></div></div>
+<script src="/js/loader.js?v=9"></script>
 
 <header class="top">
   <nav class="l" aria-label="Main">
@@ -72,6 +74,7 @@
     <p>A self-custody wallet for Elysium. Every payment is signed twice: your password, then your check of the address you pay. Nothing leaves by mistake.</p>
     <div class="go"><a class="btn main" href="/app">Open the wallet</a><a class="btn btn-ghost" href="#try">Try the two keys</a></div>
   </div>
+  <div class="scroll-cue" aria-hidden="true">SCROLL<i></i></div>
 </section>
 
 <section class="strip" id="live" aria-label="Elysium now"><div class="wrap">
@@ -140,7 +143,7 @@
       <div class="tw-body">
         <div class="tw-bal">12.48<span>HYPE</span></div>
         <div class="tw-sig"><div><b>1</b>Password<small>SIGNED</small></div><div><b>2</b>Address<small>CHECKED</small></div></div>
-        <div class="tw-row"><img class="hype" src="/img/hype.svg?v=8" alt="HYPE"><span class="g">HYPE<small>Elysium gas token</small></span><span>12.48</span></div>
+        <div class="tw-row"><img class="hype" src="/img/hype.svg?v=9" alt="HYPE"><span class="g">HYPE<small>Elysium gas token</small></span><span>12.48</span></div>
         <div class="tw-row"><span class="g">Sent 2.00 HYPE<small>to 0x91c4…0B2e · 2 of 2 signatures</small></span><span class="ok-t">Confirmed</span></div>
         <div class="tw-row"><span class="g">Network<small>Elysium mainnet</small></span><span class="mono">99901 ✓</span></div>
       </div>
@@ -180,7 +183,7 @@
 
   <div class="giant" aria-hidden="true">Kovan</div>
   <footer class="foot">
-    <a class="brand" href="/"><img src="/img/logo.svg?v=8" alt="" width="24" height="24">Kovan</a>
+    <a class="brand" href="/"><img src="/img/logo.svg?v=9" alt="" width="24" height="24">Kovan</a>
     <nav><a href="#two">Two signatures</a><a href="#rules">Security</a><a href="#faq">Questions</a><a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener noreferrer">Elysium explorer</a></nav>
     <span>© 2026 Kovan · kovanwallet.com</span>
   </footer>

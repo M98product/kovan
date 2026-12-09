@@ -35,13 +35,34 @@
 
   if (!window.Engrave) return;
 
-  // ---- hero engraving
+  // ---- hero words arrive one by one
+  const h1 = $('.say h1');
+  if (h1) {
+    let i = 0;
+    const wrap = (node) => {
+      for (const n of [...node.childNodes]) {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(part => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.append(part); return; }
+            const sp = document.createElement('span'); sp.className = 'w'; sp.style.setProperty('--i', i++); sp.textContent = part; frag.append(sp);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1) wrap(n);
+      }
+    };
+    wrap(h1);
+  }
+  addEventListener('scroll', () => { const hr = $('.hero'); if (hr) hr.classList.toggle('scrolled', scrollY > 40); }, { passive: true });
+
+  // ---- hero engraving (starts once the intro has lifted)
   const wide = () => innerWidth > 900;
-  Engrave.mount($('#scene'), {
-    src: '/art/padlock.png?v=8', guilloche: true, interactive: true, intro: true, keys: KEYS,
+  (window.kovanOpened || Promise.resolve()).then(() => Engrave.mount($('#scene'), {
+    src: '/art/padlock.png?v=9', guilloche: true, interactive: true, intro: true, keys: KEYS, breathe: 1.1, ripple: true, scrollPush: true,
     spacing: 4, maxW: 2.9, bend: 16, color: '#d4eef7',
     fit: (W, H) => wide() ? { x: .7, y: .54, h: Math.min(.92, 1.05 * W / H * .62) } : { x: .5, y: .3, h: .5 },
-  }).then(h => {
+  })).then(h => {
     // the hero keyholes glow softly in turn
     if (!h) return;
     let i = 0; setInterval(() => { i = (i + 1) % 4; h.set({ k1: i === 1 || i === 3 ? .8 : 0, k2: i === 2 || i === 3 ? .8 : 0 }); }, 1600);
@@ -49,7 +70,7 @@
 
   // ---- two-keys demo
   let demo = null;
-  Engrave.mount($('#demo'), { src: '/art/padlock.png?v=8', interactive: true, intro: true, keys: KEYS, shackleV: .372, spacing: 3.6, maxW: 2.6, bend: 12, color: '#d4eef7', fit: { x: .5, y: .5, h: .98 } }).then(h => demo = h);
+  Engrave.mount($('#demo'), { src: '/art/padlock.png?v=9', interactive: true, intro: true, keys: KEYS, shackleV: .372, ripple: true, breathe: .6, spacing: 3.6, maxW: 2.6, bend: 12, color: '#d4eef7', fit: { x: .5, y: .5, h: .98 } }).then(h => demo = h);
   const state = { 1: false, 2: false };
   const out = $('#out');
   $$('[data-sig]').forEach(b => b.addEventListener('click', () => {
@@ -67,7 +88,7 @@
       const el = e.target; io.unobserve(el);
       if (el.matches('canvas[data-art]')) {
         const col = el.closest('.art-col');
-        Engrave.mount(el, { src: el.dataset.art + '?v=8', intro: true, animate: false, interactive: true, spacing: col ? 3 : 3.5, maxW: col ? 2.2 : 2.6, bend: col ? 6 : 10, color: '#cfe9f2', fit: { x: .5, y: .5, h: .98 } });
+        Engrave.mount(el, { src: el.dataset.art + '?v=9', intro: true, animate: false, interactive: true, spacing: col ? 3 : 3.5, maxW: col ? 2.2 : 2.6, bend: col ? 6 : 10, color: '#cfe9f2', fit: { x: .5, y: .5, h: .98 } });
       } else el.classList.add('in');
     }
   }, { rootMargin: '0px 0px -8% 0px' });

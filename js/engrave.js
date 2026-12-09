@@ -23,7 +23,7 @@ window.Engrave = (() => {
     const ctx = canvas.getContext('2d');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let W = 0, H = 0, dpr = 1, box = null;
-    const st = { t0: performance.now(), mx: -1e4, my: -1e4, hover: 0, inView: true, scroll: 0, k1: 0, k2: 0, open: 0 };
+    const st = { t0: performance.now(), mx: -1e4, my: -1e4, hover: 0, inView: true, scroll: 0, k1: 0, k2: 0, open: 0, push: 0, ripples: [] };
     const target = { k1: 0, k2: 0, open: 0 };
 
     function layout() {
@@ -48,6 +48,13 @@ window.Engrave = (() => {
     if (opts.interactive) {
       addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); st.mx = e.clientX - r.left; st.my = e.clientY - r.top; if (st.mx > -60 && st.my > -60 && st.mx < W + 60 && st.my < H + 60) kick(); }, { passive: true });
       document.addEventListener('pointerleave', () => { st.mx = st.my = -1e4; });
+    }
+    if (opts.ripple) {
+      canvas.addEventListener('pointerdown', (e) => { const r = canvas.getBoundingClientRect(); st.ripples.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }); kick(); });
+    }
+    if (opts.scrollPush) {
+      let lastY = scrollY;
+      addEventListener('scroll', () => { const d = Math.max(-1, Math.min(1, (scrollY - lastY) / 120)); lastY = scrollY; st.push = Math.max(-1, Math.min(1, st.push + d * .35)); kick(); }, { passive: true });
     }
     const io = new IntersectionObserver(([e]) => { st.inView = e.isIntersecting; if (st.inView) kick(); });
     io.observe(canvas);
@@ -113,6 +120,12 @@ window.Engrave = (() => {
             if (d < k.r && on > .05) { const g = (1 - d / k.r) * on; lum = Math.max(lum, g * 1.15); if (g > .2) hot = true; }
           }
           let y = by - dep * bend;
+          if (opts.breathe) y += Math.sin(x * .011 + t * .0011 + j * .13) * opts.breathe * (.4 + dep);
+          if (st.push) y += Math.sin(x * .02 + j * .4) * st.push * 6 * dep;
+          for (const rp of st.ripples) {
+            const age = now - rp.t, rad = age * .55, d = Math.hypot(x - rp.x, y - rp.y), band = d - rad;
+            if (Math.abs(band) < 40) { const k = (1 - Math.abs(band) / 40) * (1 - age / 1400); y += Math.sin(band * .25) * 7 * k; lum = Math.min(1, lum + .5 * k); }
+          }
           if (opts.shackleV && v < opts.shackleV) y -= st.open * box.h * .07;
           // pointer ripple
           if (hov > .01) {
@@ -132,11 +145,13 @@ window.Engrave = (() => {
       if (!st.inView) { st.running = false; return; }
       const over = st.mx > box.x && st.mx < box.x + box.w && st.my > box.y && st.my < box.y + box.h;
       st.hover += ((over ? 1 : 0) - st.hover) * .08;
+      st.push *= .92; if (Math.abs(st.push) < .002) st.push = 0;
+      st.ripples = st.ripples.filter(r => now - r.t < 1400);
       for (const k in target) st[k] += (target[k] - st[k]) * .08;
       if (opts.onHover) { const h = over; if (h !== st._h) { st._h = h; opts.onHover(h); } }
       draw(now);
       const moving = Math.abs(target.k1 - st.k1) + Math.abs(target.k2 - st.k2) + Math.abs(target.open - st.open) > .002;
-      if (opts.animate !== false || st.hover > .01 || moving || now - st.t0 < 2200) requestAnimationFrame(loop); else st.running = false;
+      if (opts.animate !== false || st.hover > .01 || moving || st.push || st.ripples.length || now - st.t0 < 2200) requestAnimationFrame(loop); else st.running = false;
     }
     st.running = true; requestAnimationFrame(loop);
     return { set(o) { Object.assign(target, o); kick(); } };
