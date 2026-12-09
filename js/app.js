@@ -161,8 +161,8 @@ function knownRecipients() { return [...new Set(history().map(h => h.to))]; }
 function obShell(inner, top = '') {
   root().innerHTML = `
   <div class="ob">
-    <div class="ob-sky" aria-hidden="true"><img src="/img/hero.svg" alt=""></div>
-    <div class="ob-top"><a class="brand" href="/"><img src="/img/logo.svg" alt="" width="22" height="22">Kovan</a>${top}</div>
+    <div class="ob-sky" aria-hidden="true"></div>
+    <div class="ob-top"><a class="brand" href="/"><img src="/img/logo.svg" alt="" width="26" height="26">Kovan</a>${top}</div>
     <div class="ob-center">${inner}</div>
   </div>`;
 }
